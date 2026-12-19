@@ -60,6 +60,15 @@ def render_menu(title, items):
                         border_style="cyan", box=box.ROUNDED, padding=(0, 1), expand=False))
 
 
+def spin_seconds(message, seconds=2):
+    """Show an animated status spinner; no-op when output is piped."""
+    if not sys.stdout.isatty():
+        return
+    console = Console()
+    with console.status(Text(message, style="bold cyan"), spinner="dots"):
+        time.sleep(seconds)
+
+
 def press_enter(prompt="  Press Enter to return..."):
     try:
         input(paint(prompt, "grey"))
@@ -448,6 +457,7 @@ def menu_tools():
 
 
 def menu_main():
+    spin_seconds("Starting APKpatcher...")
     require_tools("apkeditor", "apksigner", "keytool", "qrylz")
     while True:
         clear_screen()
@@ -485,8 +495,8 @@ def menu_main():
         elif choice == "8":
             menu_tools()
         elif choice in ("0", "q", "Q"):
+            spin_seconds("Shutting down...")
             ok("Thanks for using APKpatcher")
-            time.sleep(1)
             return 0
         else:
             warn("Invalid choice")
