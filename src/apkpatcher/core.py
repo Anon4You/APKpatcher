@@ -2,6 +2,7 @@
 import atexit
 import base64
 import glob
+import json
 import os
 import re
 import shutil
@@ -358,6 +359,61 @@ def tool_protect(in_apk, out_apk, extra=()):
         warn(f"Protect failed{err_suffix()}")
         return False
     ok(f"Protected (unsigned): {out_apk}")
+    return True
+
+
+def tool_dex2c(in_apk, out_apk, extra=()):
+    guard_output(in_apk, out_apk)
+    try:
+        os.unlink(out_apk)
+    except OSError:
+        pass
+    step("Compiling methods to native with dex2c")
+    run_bg(["dex2c", "-a", in_apk, "-o", out_apk, *extra])
+    if not os.path.isfile(out_apk):
+        warn(f"dex2c failed{err_suffix()}")
+        return False
+    ok(f"dex2c compiled (unsigned): {out_apk}")
+    return True
+
+
+def tool_dpt_shell(in_apk, out_apk, extra=(), own_key=False):
+    guard_output(in_apk, out_apk)
+    work = os.path.join(TMP, "dpt")
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(work, exist_ok=True)
+    extra = list(extra)
+    if own_key and any(opt in extra for opt in ("-vs", "--verify-sign")) and not any(opt in extra for opt in ("-c", "--protect-config")):
+        if not ensure_keystore():
+            return False
+        cfg = os.path.join(work, "dpt-config.json")
+        with open(cfg, "w", encoding="utf-8") as f:
+            json.dump({
+                "shellPkgName": "<random>",
+                "signature": {
+                    "keystore": KEYSTORE,
+                    "alias": KEY_ALIAS,
+                    "storepass": KEY_PASS,
+                    "keypass": KEY_PASS,
+                },
+            }, f)
+        extra += ["-c", cfg]
+    step("Protecting DEX with dpt-shell")
+    run_bg(["dpt-shell", "-f", in_apk, "-o", work, "-x", *extra])
+    candidates = sorted(glob.glob(os.path.join(work, "*_unsign.apk"))) or sorted(glob.glob(os.path.join(work, "*.apk")))
+    if not candidates:
+        warn(f"dpt-shell failed{err_suffix()}")
+        return False
+    try:
+        os.unlink(out_apk)
+    except OSError:
+        pass
+    try:
+        shutil.move(candidates[0], out_apk)
+    except OSError as e:
+        warn(f"Failed to write dpt-shell output: {e}")
+        return False
+    ok(f"dpt-shell protected (unsigned): {out_apk}")
     return True
 
 

@@ -8,7 +8,7 @@ from .core import (
     BLUE, BOLD, CYAN, NC, PURPLE, RED, YELLOW,
     ask, bypass_apk, default_out, dialog_pipeline, list_presets, merge_apk,
     ok, patch_pipeline, require_tools, sign_apk, toast_pipeline, tool_compile,
-    tool_decode, tool_hbc, tool_protect, valid_hex, warn,
+    tool_decode, tool_dex2c, tool_dpt_shell, tool_hbc, tool_protect, valid_hex, warn,
 )
 
 TOAST_COLORS = [
@@ -263,6 +263,8 @@ def menu_tools():
         print(f" {CYAN}{{3}}{NC} Protect APK (obfuscate resources)")
         print(f" {CYAN}{{4}}{NC} Hermes bytecode disassemble")
         print(f" {CYAN}{{5}}{NC} Hermes bytecode assemble")
+        print(f" {CYAN}{{6}}{NC} dex2c (DEX to native C++ JNI)")
+        print(f" {CYAN}{{7}}{NC} DPT Shell (DEX protection)")
         print(f" {CYAN}{{0}}{NC} Back\n")
         choice = ask("ENTER YOUR CHOICE : ")
         if choice is None:
@@ -349,6 +351,47 @@ def menu_tools():
             out_apk = out_apk or default
             require_tools("hbctool")
             tool_hbc("asm", in_dir, out_apk)
+        elif choice == "6":
+            in_apk = ask("APK path: ")
+            if in_apk is None:
+                return False
+            if not os.path.isfile(in_apk):
+                warn(f"File not found: {in_apk}")
+                continue
+            default = default_out(in_apk, "dex2c")
+            out_apk = ask(f"Output APK [{default}]: ")
+            if out_apk is None:
+                return False
+            out_apk = out_apk or default
+            filt = ask("Method filter file (dex2c -f): ")
+            if filt is None:
+                return False
+            if not filt or not os.path.isfile(filt):
+                warn(f"File not found: {filt}")
+                continue
+            options = ask("Extra dex2c options [empty]: ")
+            if options is None:
+                return False
+            require_tools("dex2c")
+            if tool_dex2c(in_apk, out_apk, ["-f", filt] + options.split()):
+                require_tools("apksigner", "keytool")
+                sign_apk(out_apk)
+        elif choice == "7":
+            in_apk = ask("APK path: ")
+            if in_apk is None:
+                return False
+            if not os.path.isfile(in_apk):
+                warn(f"File not found: {in_apk}")
+                continue
+            default = default_out(in_apk, "dpt")
+            out_apk = ask(f"Output APK [{default}]: ")
+            if out_apk is None:
+                return False
+            out_apk = out_apk or default
+            require_tools("dpt-shell")
+            if tool_dpt_shell(in_apk, out_apk, own_key=True):
+                require_tools("apksigner", "keytool")
+                sign_apk(out_apk)
         elif choice in ("0", "b", "B"):
             return True
         else:
@@ -372,7 +415,7 @@ def menu_main():
         print(f" {CYAN}{{5}}{NC} Inject custom dialog")
         print(f" {CYAN}{{6}}{NC} Apply patch presets")
         print(f" {CYAN}{{7}}{NC} Smali → Regex converter")
-        print(f" {CYAN}{{8}}{NC} Tools (decode, compile, protect, HBC)")
+        print(f" {CYAN}{{8}}{NC} Tools (decode, compile, protect, dex2c, dpt-shell, HBC)")
         print(f" {RED}{{0}}{NC} Exit\n")
         choice = ask("ENTER YOUR CHOICE : ")
         if choice is None:

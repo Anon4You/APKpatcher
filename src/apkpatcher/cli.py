@@ -8,7 +8,7 @@ from .core import (
     BOLD, CYAN, NC, ask, bypass_apk, default_out, die, dialog_pipeline,
     guard_output, list_presets, load_apk_info, merge_apk, ok, patch_pipeline,
     require_tools, sign_apk, step, toast_pipeline, tool_compile, tool_decode,
-    tool_hbc, tool_protect, valid_hex, verify_apk, warn,
+    tool_dex2c, tool_dpt_shell, tool_hbc, tool_protect, valid_hex, verify_apk, warn,
 )
 
 USAGE = f"""APKpatcher {core.VERSION} — APK signing, merging, patching and UI injection
@@ -34,6 +34,10 @@ usage:
                                    compile a decoded APK tree
   apkpatcher protect <apk> [-o out.apk] [--dex-level N] [--confuse-zip] [--skip-manifest] [--keep-type T]...
                                    obfuscate/protect APK resources
+  apkpatcher dex2c <apk> -f <filter> [-o out.apk] [--no-sign] [dex2c options]
+                                   compile selected DEX methods to native C++ JNI
+  apkpatcher dpt-shell <apk> [-o out.apk] [--no-sign] [dpt-shell options]
+                                   protect DEX methods with dpt-shell (alias: dpt)
   apkpatcher hbc disasm <hbc> <dir> | asm <dir> <hbc>
                                    Hermes bytecode disassembler/assembler
 
@@ -410,6 +414,118 @@ def cli_protect(args):
     return 0 if tool_protect(in_apk, out_apk, extra + keep) else 1
 
 
+DEX2C_VALUE_OPTS = (
+    "-f", "--filter", "--filter-line", "--abi", "--api", "--cmake",
+    "--custom-loader", "--llvm", "--ndk", "--ollvm-seed", "--project-archive",
+    "--report-json", "--source-dir",
+)
+DEX2C_FLAG_OPTS = (
+    "-d", "--dynamic-register", "-p", "--obfuscate", "-v", "--verbose",
+    "--allow-global", "--ignore-unsupported-abis", "--keep-work", "--no-build",
+    "--ollvm", "--pack-native", "--pre-r8", "--skip-synthetic", "--verify",
+)
+DPT_VALUE_OPTS = ("-c", "--protect-config", "-r", "--rules-file", "-e", "--exclude-abi")
+DPT_FLAG_OPTS = (
+    "--debug", "--disable-acf", "--disable-anti-debug", "--disable-crc-detect",
+    "--disable-frida-detect", "--dump-code", "-K", "--keep-classes",
+    "--noisy-log", "-S", "--smaller", "-vs", "--verify-sign",
+)
+
+
+def cli_dex2c(args):
+    if not args:
+        die("usage: apkpatcher dex2c <apk> -f <filter> [-o out.apk] [--no-sign] [options]")
+    in_apk, out_apk, no_sign = "", "", False
+    extra = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-o", "--output"):
+            out_apk = _next(args, i)
+            if not out_apk:
+                die("-o needs a path")
+            i += 2
+        elif a == "--no-sign":
+            no_sign = True
+            i += 1
+        elif a in DEX2C_VALUE_OPTS:
+            val = _next(args, i)
+            if not val:
+                die(f"{a} needs a value")
+            extra += [a, val]
+            i += 2
+        elif a in DEX2C_FLAG_OPTS:
+            extra.append(a)
+            i += 1
+        elif a.startswith("-"):
+            die(f"unknown option: {a}")
+        else:
+            if not in_apk:
+                in_apk = a
+            else:
+                die(f"unexpected argument: {a}")
+            i += 1
+    if not in_apk or not os.path.isfile(in_apk):
+        die(f"File not found: {in_apk}")
+    if not any(opt in extra for opt in ("-f", "--filter", "--filter-line")):
+        die("dex2c needs a method filter: -f FILE or --filter-line REGEX")
+    if not out_apk:
+        out_apk = default_out(in_apk, "dex2c")
+    require_tools("dex2c")
+    if not tool_dex2c(in_apk, out_apk, extra):
+        return 1
+    if no_sign:
+        return 0
+    require_tools("apksigner", "keytool")
+    return 0 if sign_apk(out_apk) else 1
+
+
+def cli_dpt_shell(args):
+    if not args:
+        die("usage: apkpatcher dpt-shell <apk> [-o out.apk] [--no-sign] [options]")
+    in_apk, out_apk, no_sign = "", "", False
+    extra = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-o", "--output"):
+            out_apk = _next(args, i)
+            if not out_apk:
+                die("-o needs a path")
+            i += 2
+        elif a == "--no-sign":
+            no_sign = True
+            i += 1
+        elif a in DPT_VALUE_OPTS:
+            val = _next(args, i)
+            if not val:
+                die(f"{a} needs a value")
+            extra += [a, val]
+            i += 2
+        elif a in DPT_FLAG_OPTS:
+            extra.append(a)
+            i += 1
+        elif a.startswith("-"):
+            die(f"unknown option: {a}")
+        else:
+            if not in_apk:
+                in_apk = a
+            else:
+                die(f"unexpected argument: {a}")
+            i += 1
+    if not in_apk or not os.path.isfile(in_apk):
+        die(f"File not found: {in_apk}")
+    if not out_apk:
+        out_apk = default_out(in_apk, "dpt")
+    require_tools("dpt-shell")
+    if not tool_dpt_shell(in_apk, out_apk, extra, own_key=not no_sign):
+        return 1
+    if no_sign:
+        return 0
+    require_tools("apksigner", "keytool")
+    return 0 if sign_apk(out_apk) else 1
+
+
 def cli_hbc(args):
     if len(args) < 3:
         die("usage: apkpatcher hbc <disasm|asm> <in> <out>")
@@ -438,6 +554,9 @@ COMMANDS = {
     "c": cli_compile,
     "protect": cli_protect,
     "p": cli_protect,
+    "dex2c": cli_dex2c,
+    "dpt-shell": cli_dpt_shell,
+    "dpt": cli_dpt_shell,
     "hbc": cli_hbc,
 }
 

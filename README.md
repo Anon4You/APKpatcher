@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/platform-Termux-black.svg)](https://termux.dev)
 [![Version](https://img.shields.io/badge/version-2.1.0-informational.svg)](src/apkpatcher/__init__.py)
 
-APKPatcher wraps `apkeditor`, `apksigner` and `qrylz` behind one entry point: decompile an APK, splice a toast or dialog into its launcher activity, rebuild it, neutralise its own signature check, and sign the result with a local key. The tool is Python 3 standard library only, with a thin shell launcher.
+APKPatcher wraps `apkeditor`, `apksigner` and `qrylz` behind one entry point: decompile an APK, splice a toast or dialog into its launcher activity, rebuild it, neutralise its own signature check, compile selected methods to native with `dex2c`, protect DEX with `dpt-shell`, and sign the result with a local key. The tool is Python 3 standard library only.
 
 Two ways in — an interactive menu, or scriptable subcommands:
 
@@ -19,13 +19,24 @@ apkpatcher toast app.apk "patched by vanta" # one shot
 
 ## Install
 
+### From TermuxVoid (recommended on Termux)
+
+```bash
+curl -fsSL https://v.gd/termuxvoid_apt | bash
+pkg install apkpatcher
+```
+
+Every runtime tool is available in the TermuxVoid repo; install any missing one with `pkg install <tool>` (use `tvpkg` for the interactive browser). Full list and upstream links under [Requirements](#requirements).
+
+### Manual pip install
+
 ```bash
 pip install .
 # or straight from the repository
 pip install git+https://github.com/Anon4You/APKpatcher.git
 ```
 
-The package is pure Python (standard library only). The runtime command-line tools (`apkeditor`, `apksigner`, `keytool`, `qrylz`, `hbctool`) must be installed separately — from the TermuxVoid repo on Termux.
+The package is pure Python (standard library only). Install the runtime tools separately from TermuxVoid or from each upstream project — see [Requirements](#requirements).
 
 ---
 
@@ -46,9 +57,15 @@ The package is pure Python (standard library only). The runtime command-line too
 | `apkpatcher decode <apk> [-o dir]` | Decode APK resources + smali |
 | `apkpatcher compile <dir> [-o out]` | Compile a decoded APK tree |
 | `apkpatcher protect <apk> [-o out] [options]` | Protect/obfuscate APK resources |
+| `apkpatcher dex2c <apk> -f <filter> [-o out] [options] [--no-sign]` | Compile selected DEX methods to native C++ JNI with `dex2c` |
+| `apkpatcher dpt-shell <apk> [-o out] [options] [--no-sign]` | Protect DEX methods with `dpt-shell` (alias `dpt`) |
 | `apkpatcher hbc disasm <hbc> <dir>` / `hbc asm <dir> <hbc>` | Hermes bytecode disassemble/assemble |
 
 Unsigned output lands at `-o` (default `<input>_patched.apk`); the signed build is written next to it as `<out minus .apk>_signed.apk`. Pass `--no-sign` when you want to sign elsewhere.
+
+`dex2c` takes its native options directly: `-f/--filter FILE`, `--filter-line REGEX`, `--allow-global`, `--abi ABI[,ABI...]`, `--api LEVEL`, `--dynamic-register`, `--obfuscate`, `--pack-native`, `--ollvm`, `--ollvm-seed N`, `--verify`, `--no-build`, `--source-dir DIR`, `--project-archive ZIP`, `--report-json FILE`, `--skip-synthetic`, `--ignore-unsupported-abis`, `--keep-work`, `--ndk DIR`, `--llvm DIR`, `--cmake FILE`, `--custom-loader CLASS`, `--pre-r8`, `--verbose`. At least one of `-f` or `--filter-line` is required; `--pack-native` requires `--dynamic-register`.
+
+`dpt-shell` takes `-c/--protect-config FILE`, `-r/--rules-file FILE`, `-e/--exclude-abi ABIS`, `-K/--keep-classes`, `-S/--smaller`, `--debug`, `--disable-acf`, `--disable-anti-debug`, `--disable-crc-detect`, `--disable-frida-detect`, `--dump-code`, `--noisy-log`, `-vs/--verify-sign`. With normal (signed) output, `--verify-sign` automatically embeds the APKPatcher signing certificate; if you pass `-c` with a custom keystore and `--verify-sign`, add `--no-sign` and sign the result with that keystore.
 
 ### Examples
 
@@ -87,6 +104,12 @@ apkpatcher compile app_decoded -o app_rebuilt.apk
 apkpatcher protect app.apk --dex-level 1 --skip-manifest
 apkpatcher hbc disasm index.android.bundle index.hasm
 apkpatcher hbc asm index.hasm index.android.bundle
+
+# compile selected methods to native C++ JNI (unsigned output; signed unless --no-sign)
+apkpatcher dex2c app.apk -f filter.txt --abi arm64-v8a -o app_dex2c.apk
+
+# DEX shell protection (output signed with APKPatcher keystore unless --no-sign)
+apkpatcher dpt-shell app.apk --keep-classes -o app_dpt.apk
 ```
 
 ---
@@ -103,9 +126,11 @@ Run `apkpatcher` with no arguments:
 5) Inject Custom Dialog
 6) Apply Patch Presets
 7) Smali → Regex converter
-8) Tools (decode, compile, protect, HBC)
+8) Tools (decode, compile, protect, dex2c, dpt-shell, HBC)
 0) Exit
 ```
+
+The Tools submenu holds decode, compile, resource protect, HBC disassemble/assemble, `dex2c` and DPT Shell.
 
 Each flow asks for the input, offers a default output path, and returns to the menu. Output naming follows the CLI: `<base>_patched.apk` for patches, `<base>_signed.apk` for signed builds.
 
@@ -186,13 +211,40 @@ python -m unittest discover -s tests -v
 | Requirement | Used for |
 |-------------|----------|
 | Python >= 3.9 | The package itself (stdlib only, no pip dependencies) |
-| `apkeditor` | Decompile, rebuild, merge, metadata |
-| `apksigner` | Signing |
-| `keytool` | Keystore generation |
+| `apkeditor` | Decompile, rebuild, merge, protect resources, metadata |
+| `apksigner` | Signing and verification |
+| `keytool` | Keystore generation (`openjdk-21` on Termux) |
 | `qrylz` | Signature bypass |
 | `hbctool` | Hermes bytecode disassemble/assemble |
+| `dex2c` | Compile selected DEX methods to native C++ JNI |
+| `dpt-shell` | DEX shell protection |
+
+`dex2c` needs the Android NDK and CMake; `--ollvm` also needs `ollvm-termux`. The TermuxVoid `dex2c` package pulls those dependencies automatically.
 
 External tools are checked per command, so `apkpatcher info` does not demand `qrylz`.
+
+### Runtime tools — TermuxVoid or manual
+
+From TermuxVoid:
+
+```bash
+curl -fsSL https://v.gd/termuxvoid_apt | bash
+pkg install apkeditor apksigner qrylz hbctool dex2c dpt-shell
+```
+
+`keytool` ships with `openjdk-21` (pulled by `apkeditor`/`apksigner`), and `dex2c` pulls `android-ndk`, `ollvm-termux` and `cmake`.
+
+Manual install: install the Python package with pip (above), then install each runtime tool from TermuxVoid (`pkg install <name>`) or its upstream project:
+
+| Tool | Upstream |
+|------|----------|
+| `apkeditor` | https://github.com/REandroid/APKEditor |
+| `apksigner` | https://developer.android.com/tools/apksigner |
+| `keytool` | https://openjdk.org |
+| `qrylz` | https://github.com/Anon4You/Qrylz |
+| `hbctool` | https://github.com/Kirlif/HBC-Tool |
+| `dex2c` | https://github.com/Anon4You/dex2c |
+| `dpt-shell` | https://github.com/luoyesiqiu/dpt-shell |
 
 ---
 
@@ -235,7 +287,9 @@ Check the input is a real APK or split set, and that `qrylz` is installed (`comm
 
 - [alienkrishn / Anon4You](https://github.com/Anon4You) — APKPatcher
 - [qrylz](https://github.com/Anon4You/Qrylz) — signature verification patching
-- `apkeditor` — decode / build / merge backend
+- [dex2c](https://github.com/Anon4You/dex2c) — Dalvik-to-C++ JNI compiler
+- [dpt-shell](https://github.com/luoyesiqiu/dpt-shell) — DEX protection shell
+- [apkeditor](https://github.com/REandroid/APKEditor) — decode / build / merge backend
 
 ## License
 

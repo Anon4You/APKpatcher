@@ -1,4 +1,5 @@
 # No third-party Python dependencies: APKpatcher uses the standard library only.
 #
 # Runtime command-line tools (install separately, e.g. from the TermuxVoid repo):
-#   apkeditor, apksigner, keytool, qrylz, hbctool
+#   apkeditor, apksigner, keytool (openjdk-21), qrylz, hbctool, dex2c, dpt-shell
+# dex2c also needs android-ndk and cmake (ollvm-termux for --ollvm).
