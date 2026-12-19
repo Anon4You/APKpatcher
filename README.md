@@ -1,80 +1,246 @@
-# APKPatcher - Advanced APK Modification Tool
+# APKPatcher
 
-## 📦 Single-Command Installation
+**Sign, merge, patch and re-brand Android APKs from Termux — no PC, no ADB.**
+
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Termux-black.svg)](https://termux.dev)
+[![Version](https://img.shields.io/badge/version-2.1.0-informational.svg)](src/apkpatcher/__init__.py)
+
+APKPatcher wraps `apkeditor`, `apksigner` and `qrylz` behind one entry point: decompile an APK, splice a toast or dialog into its launcher activity, rebuild it, neutralise its own signature check, and sign the result with a local key. The tool is Python 3 standard library only, with a thin shell launcher.
+
+Two ways in — an interactive menu, or scriptable subcommands:
 
 ```bash
-curl -sL https://github.com/termuxvoid/repo/raw/main/install.sh | bash && apt install apkpatcher -y
+apkpatcher                                  # menu
+apkpatcher toast app.apk "patched by vanta" # one shot
 ```
 
-## 🚀 Features
+---
 
-- **One-Click APK Signing**
-- **Split APK Merging** (Supports APKS/XAPK formats)
-- **Signature Verification Bypass**
-- **Custom UI Injection**:
-  - Toast messages (13 color options)
-  - Custom dialogs with full text control
-  - Base64 encoded messages
-- **Interactive Menu Interface**
-- **Automated Keystore Generation**
+## Install
 
-## 🖥 Basic Usage
-
-After installation, simply run:
 ```bash
-apkpatcher
+pip install .
+# or straight from the repository
+pip install git+https://github.com/Anon4You/APKpatcher.git
 ```
 
-You'll be presented with an intuitive menu system:
+The package is pure Python (standard library only). The runtime command-line tools (`apkeditor`, `apksigner`, `keytool`, `qrylz`, `hbctool`) must be installed separately — from the TermuxVoid repo on Termux.
+
+---
+
+## CLI
+
+| Command | What it does |
+|---------|--------------|
+| `apkpatcher sign <apk> [-o out]` | Sign with the local keystore |
+| `apkpatcher merge <apks> [-o out] [-e manifest\|none\|true\|false]` | Merge a split set (`.apks` / `.xapk` / `.apkm`) |
+| `apkpatcher bypass <apk> [-o out] [--no-sign]` | Patch runtime signature checks with `qrylz` |
+| `apkpatcher toast <apk> <msg> [-t std\|color\|b64] [-c RRGGBB] [-o out] [--no-sign]` | Inject a toast |
+| `apkpatcher dialog <apk> --title T --message M --button B [-o out] [--no-sign]` | Inject an `AlertDialog` |
+| `apkpatcher info <apk>` | Package, version, app name, launcher activity |
+| `apkpatcher verify <apk>` | Print the signing certificate |
+| `apkpatcher patch <apk> <preset...> [-o out] [--no-sign]` | Apply regex patch presets to smali + manifest |
+| `apkpatcher patches [query]` | List built-in patch presets (optional filter) |
+| `apkpatcher smali2regex [file] [--mode both\|v\|p]` | Convert smali into a regex (stdin if no file) |
+| `apkpatcher decode <apk> [-o dir]` | Decode APK resources + smali |
+| `apkpatcher compile <dir> [-o out]` | Compile a decoded APK tree |
+| `apkpatcher protect <apk> [-o out] [options]` | Protect/obfuscate APK resources |
+| `apkpatcher hbc disasm <hbc> <dir>` / `hbc asm <dir> <hbc>` | Hermes bytecode disassemble/assemble |
+
+Unsigned output lands at `-o` (default `<input>_patched.apk`); the signed build is written next to it as `<out minus .apk>_signed.apk`. Pass `--no-sign` when you want to sign elsewhere.
+
+### Examples
+
+```bash
+# plain toast
+apkpatcher toast app.apk "patched by APKPatcher"
+
+# red, HTML-rendered toast
+apkpatcher toast app.apk "beta build" -t color -c FF0000
+
+# base64-encoded toast (string is not readable in the dex)
+apkpatcher toast app.apk "hidden message" -t b64
+
+# blocking dialog on launch
+apkpatcher dialog app.apk --title "Update" --message "This build is patched" --button "OK"
+
+# signature check + own signature, one command
+apkpatcher bypass app.apk -o app_patched.apk
+
+# inspect before touching
+apkpatcher info app.apk
+
+# apply protection/utility presets and sign
+apkpatcher patch app.apk vpn-detection root-detection -o app_patched.apk
+
+# list every preset (or filter by word)
+apkpatcher patches
+apkpatcher patches vpn
+
+# smali snippet to regex (register capture groups)
+printf 'invoke-virtual {v0}, Lfoo;->bar()V' | apkpatcher smali2regex --mode both
+
+# decode / compile / protect / Hermes bytecode tools
+apkpatcher decode app.apk -o app_decoded
+apkpatcher compile app_decoded -o app_rebuilt.apk
+apkpatcher protect app.apk --dex-level 1 --skip-manifest
+apkpatcher hbc disasm index.android.bundle index.hasm
+apkpatcher hbc asm index.hasm index.android.bundle
+```
+
+---
+
+## Menu
+
+Run `apkpatcher` with no arguments:
 
 ```
 1) Sign APK
-2) Merge APKs 
+2) Merge APK (APKs, APKM)
 3) Bypass Signature Checks
 4) Inject Toast Message
 5) Inject Custom Dialog
-6) Exit
+6) Apply Patch Presets
+7) Smali → Regex converter
+8) Tools (decode, compile, protect, HBC)
+0) Exit
 ```
 
-## 📚 Documentation
+Each flow asks for the input, offers a default output path, and returns to the menu. Output naming follows the CLI: `<base>_patched.apk` for patches, `<base>_signed.apk` for signed builds.
 
-### Signing APKs
-Automatically handles keystore generation and APK signing
+---
 
-### Merging APKs
-Combines split APK packages into a single installable file
+## How a patch works
 
-### Signature Bypass
-Patches common signature verification methods in smali code
+```
+input.apk
+   │
+   ├─ apkeditor d ──► temp decode tree (smali, resources)
+   │                     │
+   │                     ├─ launcher activity: apkeditor info, then manifest fallback
+   │                     ├─ splice payload into onCreate, grow .locals if needed
+   │                     └─ apkeditor b ──► patched.apk
+   │
+   └─ qrylz (optional) ──► signature check neutralised
+                              │
+                              └─ apksigner ──► patched_signed.apk
+```
 
-### Toast Injection
-Three toast styles available:
-1. Standard text
-2. Colored text (13 color options)
-3. Base64 encoded messages
+- The payload is inserted right after `invoke-super … onCreate`, guarded by `# apkpatcher:begin` / `# apkpatcher:end` markers, so re-injecting the same method is a no-op instead of a duplicate.
+- `.locals` is raised automatically when the payload needs more registers than the method declares. `.registers` is raised by the same amount plus the two incoming registers.
+- The decoded tree is temporary and removed after the build; the built APK is not.
 
-### Dialog Injection
-Create custom dialogs with:
-- Custom title
-- Custom message  
-- Custom button text
+---
 
-## 🛡 Security Notice
+## Patch presets
 
-- Only modify APKs you legally own or have permission to modify
-- Some apps may have additional protection mechanisms
-- Always keep backups of original files
+`apkpatcher patch <apk> <preset...>` decodes the APK, applies one or more regex presets to every `.smali` file and the decoded `AndroidManifest.xml`, rebuilds, and signs. Presets are stored in `patches/rules.json` and applied in the order given.
 
-## 📜 License
+Run `apkpatcher patches` for the live list. Preset groups include:
 
-BSD 3-Clause License
+- `ads-common`, `ads-low`, `ads-mid`, `ads-high` — ad method/URL neutralisers
+- Protection removal — `vpn-detection`, `root-detection`, `disable-emulator`, `sniff-detection`, `piracy-checker`, `pairip`
+- Utility patches — `no-logs`, `no-google-services`, `analytics`, `billing`, `bypass-license`, `unlimited-trial`, `unlock-v1` / `unlock-v2` / `unlock-v3`
+- UI/behaviour — `dialogs`, `toasts`, `lazy-dialog-toast`, `black-screen`, `screenshot-v2` / `screenshot-v3` / `screenshot-v4`, `internet`, `location`, `package-installer-fix`, `play-store-redirect`
 
-Copyright (c) 2023, alienkrishn  
-All rights reserved.
+`pairip` targets older/basic PairIP signatures only and will not remove the latest PairIP protection.
 
-Redistribution and use in source and binary forms are permitted provided that the above copyright notice and this permission notice appear in all copies.
+---
 
-## 🌐 Support
+## Layout
 
-For support and feature requests:  
+```
+pyproject.toml          package metadata + console script entry point
+setup.py                setuptools shim
+requirements.txt        no Python dependencies (stdlib only)
+src/apkpatcher/
+  __init__.py           version and author
+  __main__.py           `python -m apkpatcher` entry
+  cli.py                subcommand parsing, validation, usage, main()
+  core.py               logging, spinner/run_bg, metadata, signing, smali splicing,
+                        payload builders, all pipelines
+  menu.py               interactive menu over the same pipelines
+  patch_rules.py        regex preset engine (smali + AndroidManifest.xml)
+  smali2regex.py        smali -> regex converter (v / p / both register modes)
+  data/rules.json       built-in patch presets (ads, VPN, root, analytics, …)
+tests/                  stdlib unittest suite
+.github/workflows/      CI test matrix
+```
+
+One language across the whole tool. Add a command by exposing a `cli_<name>` function and a `COMMANDS` entry in `src/apkpatcher/cli.py`, plus a `menu_<name>` in `src/apkpatcher/menu.py`; both call the same pipeline functions in `src/apkpatcher/core.py`, so behaviour cannot drift between them.
+
+Preset rules ship inside the package. Override with `APKPATCHER_RULES=/path/to/rules.json`.
+
+### Tests
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+```
+
+---
+
+## Requirements
+
+| Requirement | Used for |
+|-------------|----------|
+| Python >= 3.9 | The package itself (stdlib only, no pip dependencies) |
+| `apkeditor` | Decompile, rebuild, merge, metadata |
+| `apksigner` | Signing |
+| `keytool` | Keystore generation |
+| `qrylz` | Signature bypass |
+| `hbctool` | Hermes bytecode disassemble/assemble |
+
+External tools are checked per command, so `apkpatcher info` does not demand `qrylz`.
+
+---
+
+## Keystore
+
+First signing run generates `~/.local/share/apkpatcher/apkpatcher.keystore` (or `$XDG_DATA_HOME/apkpatcher/`, alias `apkpatcher`, password `apkpatcher`, RSA 2048, 10000 days). Override the location with `APKPATCHER_KEYSTORE=/path/to/key.jks`.
+
+> Android refuses to update an installed app signed with a different certificate (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Keep one keystore, or uninstall the old build first — that wipes its data. A runtime bypass does not bypass the installer's certificate check.
+
+---
+
+## Troubleshooting
+
+**`Could not locate launcher activity smali`**
+The manifest has no activity carrying both `MAIN` and `LAUNCHER`, or a protector packed the dex. Unpack first and patch the smali by hand.
+
+**`Failed to inject payload (onCreate not found …)`**
+The launcher activity inherits `onCreate` from a parent class. Patch the parent's smali instead.
+
+**App installs but crashes on launch**
+Usually a register clash. APKPatcher grows `.locals`, but a method that declares `.locals 0` *and* reads `v0` further down may still collide — raise `.locals` by hand in that method.
+
+**`Failed to sign APK`**
+Missing or unreadable keystore. Delete `~/.local/share/apkpatcher/apkpatcher.keystore` (or your `$APKPATCHER_KEYSTORE`) and rerun to regenerate.
+
+**`qrylz failed`**
+Check the input is a real APK or split set, and that `qrylz` is installed (`command -v qrylz`).
+
+---
+
+## Notes
+
+- Works on APKs you own or are authorised to modify.
+- Some apps use integrity checks (Play Integrity, native verification) that no smali patch touches.
+- Keep a copy of every original APK you patch.
+
+---
+
+## Credits
+
+- [alienkrishn / Anon4You](https://github.com/Anon4You) — APKPatcher
+- [qrylz](https://github.com/Anon4You/Qrylz) — signature verification patching
+- `apkeditor` — decode / build / merge backend
+
+## License
+
+BSD 3-Clause. Copyright (c) 2023, alienkrishn. See [LICENSE](LICENSE).
+
+## Support
+
 https://t.me/alienkrishn

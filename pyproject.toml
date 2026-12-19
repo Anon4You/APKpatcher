@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apkpatcher"
+dynamic = ["version"]
+description = "Sign, merge, patch and re-brand Android APKs from Termux"
+readme = "README.md"
+authors = [{ name = "Alienkrishn [Anon4You]" }]
+license = { text = "BSD-3-Clause" }
+keywords = ["android", "apk", "termux", "smali", "reverse-engineering"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: Android",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Utilities",
+]
+dependencies = []
+requires-python = ">=3.9"
+
+[project.urls]
+"Homepage" = "https://github.com/Anon4You/APKpatcher"
+"Bug Reports" = "https://github.com/Anon4You/APKpatcher/issues"
+
+[project.scripts]
+apkpatcher = "apkpatcher.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "apkpatcher.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+apkpatcher = ["data/*.json"]

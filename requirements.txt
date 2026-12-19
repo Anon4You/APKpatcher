@@ -1,0 +1,4 @@
+# No third-party Python dependencies: APKpatcher uses the standard library only.
+#
+# Runtime command-line tools (install separately, e.g. from the TermuxVoid repo):
+#   apkeditor, apksigner, keytool, qrylz, hbctool

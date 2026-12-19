@@ -1,0 +1,553 @@
+{
+  "presets": [
+    {
+      "id": "ads-common",
+      "label": "Common ad patch (disables ad methods/URLs)",
+      "rules": [
+        {
+          "search": "(\\.method\\s(public|private|static)\\s\\b(?!\\babstract|native\\b)(.*)?(loadAd|renderAd|Ad(Clicked|Dismissed|Shown))\\(.*\\)V\\n\\s+\\.registers \\d+)[\\s\\S]*?(?:return-void|[\\s\\S]*?throw.*)?(?:\\s+\\.end method)",
+          "replace": "$1\\nreturn-void\\n.end method"
+        },
+        {
+          "search": "(\\.method\\s(public|private|static)\\s\\b(?!\\babstract|native\\b)(.*)?loadAd\\(.*\\)Z)",
+          "replace": "$1\\nconst/4 v0, 0x0\\nreturn v0"
+        },
+        {
+          "search": "(invoke.*gms.*\\>(loadUrl|loadDataWithBaseURL|requestInterstitialAd|showInterstitial|showVideo|showAd|loadData|onAdClicked|onAdLoaded|isLoading|loadAds|AdLoader|AdRequest|AdListener|AdView).*V)|(((invoke.*/ads/.*>((load|show)(Ad(s)?)?)\\(.*\\)V)|(invoke.*loadAd\\(.*\\)[VZ])))",
+          "replace": "#$0"
+        },
+        {
+          "search": "\\\"(http.*|//.*)(61\\.145\\.124\\.238|\\-ads\\.|\\.ad\\.|\\.ads\\.|\\.analytics\\.localytics\\.com|\\.mobfox\\.com|\\.mp\\.mydas\\.mobi|\\.plus1\\.wapstart\\.ru|\\.scorecardresearch\\.com|\\.startappservice\\.com|\\/ad\\.|\\/ads|ad\\-mail|ad\\.*\\_logging|ad\\.api\\.kaffnet\\.com|adc3\\-launch|adcolony|adinformation|adkmob|admax|admob|admost|adsafeprotected|adservice|adtag|advert|adwhirl|adz\\.wattpad\\.com|alta\\.eqmob\\.com|amazon\\-*ads|amazon\\.*ads|amobee|analytics|applovin|applvn|appnext|appodeal|appsdt|appsflyer|burstly|cauly|cloudfront|com\\.google\\.android\\.gms\\.ads\\.identifier\\.service\\.START|crashlytics|crispwireless|doubleclick|dsp\\.batmobil\\.net|duapps|dummy|flurry|gad|getads|google\\.com\\/dfp|googleAds|googleads|googleapis\\.*\\.ad\\-*|googlesyndication|googletagmanager|greystripe|gstatic|inmobi|inneractive|jumptag|live\\.chartboost\\.com|madnet|millennialmedia|moatads|mopub|native\\_ads|pagead|pubnative|smaato|supersonicads|tapas|tapjoy|unityads|vungle|zucks).*\\\"",
+          "replace": "\"U Can't See Me\""
+        },
+        {
+          "search": "ca-app-pub-\\d{16}/\\d{10}",
+          "replace": "ca-app-pub-0000000000000000/0000000000"
+        },
+        {
+          "search": "(invoke-.*\\{.*\\}, L.*;->(loadAd|requestNativeAd|showInterstitial|\\b(?:fetchad)\\b|fetchads|onadloaded|requestInterstitialAd|showAd|loadAds|AdRequest|requestBannerAd|loadNextAd|createInterstitialAd|setNativeAd|loadBannerAd|loadNativeAd|loadRewardedAd|loadRewardedInterstitialAd|loadAds|loadAdViewAd|showInterstitialAd|shownativead|showbannerad|showvideoad|onAdFailedToLoad|AdListener|displayAdEventLoaded|failedToReceiveAd|failedToReceiveAdV2|fetchAdWithLocation|loadAdFromNetwork|loadAdFromUb|loadAdInternal|loadAdvertisement|loadAppOpenAd|loadInterscrollerAd|loadInterstitialAd|loadNativeAdForBidding|loadNextAdForAdToken|loadNextAdForZoneId|loadRewardedVideo|loadRewardedVideoForDemandOnly|loadSmartBanner|onAdClicked|onAdClosed|onAdCollapsed|onAdDisplayed|onAdDisplayFailed|onAdDismissedFullScreenContent|onAdFailed|onAdFailedToShow|onAdFailedToShowFullScreenContent|onAdHidden|onAdImpression|onAdLeftApplication|onAdOpen|onAdOpened|onAdRewarded|onAdRevenuePaid|onAdRequestStarted|onAdShowedFullScreenContent|onAppOpenAdLoadFailed|onInterstitialAdLoaded|onInterstitialAdLoadFailed|onInterstitialAdRewarded|onNativeAdClicked|onNativeAdLoaded|onNativeAdLoadFailed|onNativeAdShown|onRewardedAdClosed|onRewardedAdDisplayFailed|onRewardedAdFailedToLoad|onRewardedAdFailedToShow|onRewardedAdLoaded|onRewardedAdOpened|onRewardedVideoAdClicked|onRewardedVideoAdClosed|onRewardedVideoAdEnded|onRewardedVideoAdFailedToLoad|onRewardedVideoAdLoaded|onRewardedVideoAdOpened|onRewardedVideoAdRewarded|onRewardedVideoAdShowFailed|onRewardedVideoAdStarted|onUnifiedNativeAdLoaded|onUserEarnedReward|reportAdClicked|reportAdImpression|resumeBanner|setAdListener|setRewardedVideoAdListener|showBannerAndNative|showHideAds|showNativeInterstitial|showOfferwall|showRewardedVideo|showRewardedVideoAd|startAdSession|unsetNativeAd|vpaidAdImpression|vpaidAdInteraction|vpaidAdLoaded).*$(\\s*move-result-object.*)?|invoke-.* \\{.*\\}, Lcom.*;->(requestInterstitialAd(.*)V|loadAds(.*)V|loadAd.*(\\s*move-result-object.*)?|requestBannerAd(.*)V)|invoke-.* \\{.*\\}, (Lcom/facebook.*;->show(.*)(\\s+move-result.*)?))",
+          "replace": "nop"
+        },
+        {
+          "search": "(\\.method.*\\b(loadAd|requestNativeAd|showInterstitial|fetchad|fetchads|onadloaded|requestInterstitialAd|showAd|loadAds|AdRequest|requestBannerAd|loadNextAd|createInterstitialAd|setNativeAd|loadBannerAd|loadNativeAd|loadRewardedAd|loadRewardedInterstitialAd|loadAds|loadAdViewAd|showInterstitialAd|shownativead|showbannerad|showvideoad|onAdFailedToLoad|AdListener|displayAdEventLoaded|failedToReceiveAd|failedToReceiveAdV2|fetchAdWithLocation|loadAdFromNetwork|loadAdFromUb|loadAdInternal|loadAdvertisement|loadAppOpenAd|loadInterscrollerAd|loadInterstitialAd|loadNativeAdForBidding|loadNextAdForAdToken|loadNextAdForZoneId|loadRewardedVideo|loadRewardedVideoForDemandOnly|loadSmartBanner|onAdClicked|onAdClosed|onAdCollapsed|onAdDisplayed|onAdDisplayFailed|onAdDismissedFullScreenContent|onAdFailed|onAdFailedToShow|onAdFailedToShowFullScreenContent|onAdHidden|onAdImpression|onAdLeftApplication|onAdOpen|onAdOpened|onAdRewarded|onAdRevenuePaid|onAdRequestStarted|onAdShowedFullScreenContent|onAppOpenAdLoadFailed|onInterstitialAdLoaded|onInterstitialAdLoadFailed|onInterstitialAdRewarded|onNativeAdClicked|onNativeAdLoaded|onNativeAdLoadFailed|onNativeAdShown|onRewardedAdClosed|onRewardedAdDisplayFailed|onRewardedAdFailedToLoad|onRewardedAdFailedToShow|onRewardedAdLoaded|onRewardedAdOpened|onRewardedVideoAdClicked|onRewardedVideoAdClosed|onRewardedVideoAdEnded|onRewardedVideoAdFailedToLoad|onRewardedVideoAdLoaded|onRewardedVideoAdOpened|onRewardedVideoAdRewarded|onRewardedVideoAdShowFailed|onRewardedVideoAdStarted|onUnifiedNativeAdLoaded|onUserEarnedReward|reportAdClicked|reportAdImpression|resumeBanner|setAdListener|setRewardedVideoAdListener|showBannerAndNative|showHideAds|showNativeInterstitial|showOfferwall|showRewardedVideo|showRewardedVideoAd|startAdSession|unsetNativeAd|vpaidAdImpression|vpaidAdInteraction|vpaidAdLoaded)\\b\\(.*\\)V\\n    .registers \\d+)[\\s\\S]*?\\.end method",
+          "replace": "#"
+        },
+        {
+          "search": "(\\.method protected final onCreate\\(Landroid\\/os\\/Bundle;\\)V[\\s|\\S]*?iput-object.*AdActivity.*[\\s|\\S]*?)if-(?:nez|eqz).*, :cond_(.*)",
+          "replace": "$1goto :cond_$2"
+        }
+      ],
+      "group": "Ad patches"
+    },
+    {
+      "id": "ads-low",
+      "label": "Low level ad patch",
+      "rules": [
+        {
+          "search": "(invoke(?!.*(close|Destroy|Dismiss|Disabl|error|player|remov|expir|fail|hide|skip|stop)).*/(adcolony|admob|ads|adsdk|aerserv|appbrain|applovin|appodeal|appodealx|appsflyer|bytedance/sdk/openadsdk|chartboost|flurry|fyber|hyprmx|inmobi|ironsource|mbrg|mbridge|mintegral|moat|mobfox|mobilefuse|mopub|my/target|ogury|Omid|onesignal|presage|smaato|smartadserver|snap/adkit|snap/appadskit|startapp|taboola|tapjoy|tappx|vungle)/.*>(.*(load|show).*)\\(.*\\)V)",
+          "replace": "nop"
+        },
+        {
+          "search": "(invoke(?!.*(close|Destroy|Dismiss|Disabl|error|player|remov|expir|fail|hide|skip|stop)).*/(adcolony|admob|ads|adsdk|aerserv|appbrain|applovin|appodeal|appodealx|appsflyer|bytedance/sdk/openadsdk|chartboost|flurry|fyber|hyprmx|inmobi|ironsource|mbrg|mbridge|mintegral|moat|mobfox|mobilefuse|mopub|my/target|ogury|Omid|onesignal|presage|smaato|smartadserver|snap/adkit|snap/appadskit|startapp|taboola|tapjoy|tappx|vungle)/.*>(.*(load|show).*)\\(.*\\)Z\\n\\n\\s{4})move-result\\s([pv]\\d+)",
+          "replace": "const/4 $6, 0x0"
+        },
+        {
+          "search": "\"(http.*|//.*)(61\\.145\\.124\\.238|/2mdn\\.net|-ads\\.|\\.5rocks\\.io|\\.ad\\.|\\.adadapted|\\.admitad\\.|\\.admost\\.|\\.ads\\.|\\.aerserv\\.|\\.airpush\\.|\\.batmobil\\.|\\.chartboost\\.|\\.cloudmobi\\.|\\.conviva\\.|\\.dov-e\\.com|\\.fyber\\.|\\.mng-ads\\|\\.mydas\\.|\\.predic\\.|\\.talkingdata\\.|\\.tapdaq\\.|\\.tele\\.fm|\\.unity3d\\.|\\.unity\\.|\\.wapstart\\.|\\.xdrig\\.|\\.zapr\\.|\\/ad\\.|\\/ads|a4\\.tl|accengage|ad4push|ad4screen|ad-mail|ad\\..*_logging|ad\\.api\\.kaffnet\\.|ad\\.cauly\\.co\\.|adbuddiz|adc3-launch|adcolony|adfurikun|adincube|adinformation|adkmob|admax\\.|admixer|admob|admost|ads\\.mdotm\\.|adsafeprotected|adservice|adsmogo|adsrvr|adswizz|adtag|adtech\\.de|advert|adwhirl|adz\\.wattpad\\.|alimama\\.|alta\\.eqmob\\.|amazon-.*ads|amazon\\..*ads|amobee|analytics|anvato|appboy|appbrain|applovin|applvn|appmetrica|appnext|appodeal|appsdt|appsflyer|apsalar|avocarrot|axonix|banners-slb\\.mobile\\.yandex\\.net|banners\\.mobile\\.yandex\\.net|brightcove\\.|burstly|cauly|cloudfront|cmcm\\.|com\\.google\\.android\\.gms\\.ads\\.identifier\\.service\\.START|comscore|contextual\\.media\\.net|crashlytics|crispwireless|criteo\\.|dmtry\\.|doubleclick|duapps|dummy|flurry|fwmrm|gad|getads|gimbal|glispa|google\\.com\\/dfp|googleAds|googleads|googleapis\\..*\\.ad-.*|googlesyndication|googletagmanager|greystripe|gstatic|heyzap|hyprmx|iasds01|inmobi|inneractive|instreamatic|integralads|jumptag|jwpcdn|jwpltx|jwpsrv|kochava|localytics|madnet|mapbox|mc\\.yandex\\.ru|media\\.net|metrics\\.|millennialmedia|mixpanel|mng-ads\\.com|moat\\.|moatads|mobclix|mobfox|mobpowertech|moodpresence|mopub|native_ads|nativex\\.|nexage\\.|ooyala|openx\\.|pagead|pingstart|prebid|presage\\.io|pubmatic|pubnative|rayjump|saspreview|scorecardresearch|smaato|smartadserver|sponsorpay|startappservice|startup\\.mobile\\.yandex\\.net|statistics\\.videofarm\\.daum\\.net|supersonicads|taboola|tapas|tapjoy|tapylitics|target\\.my\\.com|teads\\.|umeng|unityads|vungle|zucks).*\"",
+          "replace": "\"127.0.0.1\""
+        }
+      ],
+      "group": "Ad patches"
+    },
+    {
+      "id": "ads-mid",
+      "label": "Mid level ad patch",
+      "rules": [
+        {
+          "search": "(invoke(?!.*(close|Destroy|Dismiss|Disabl|error|player|remov|expir|fail|hide|skip|stop)).*/(adcolony|admob|ads|adsdk|aerserv|appbrain|applovin|appodeal|appodealx|appsflyer|bytedance/sdk/openadsdk|chartboost|flurry|fyber|hyprmx|inmobi|ironsource|mbrg|mbridge|mintegral|moat|mobfox|mobilefuse|mopub|my/target|ogury|Omid|onesignal|presage|smaato|smartadserver|snap/adkit|snap/appadskit|startapp|taboola|tapjoy|tappx|vungle)/.*>((.*(Banner|initAd|Interstitial|load|Native|onAd|Rewarded|show|(fetch|refresh|render|request|video)Ad).*))\\(.*\\)V)",
+          "replace": "nop"
+        },
+        {
+          "search": "(invoke(?!.*(close|Destroy|Dismiss|Disabl|error|player|remov|expir|fail|hide|skip|stop)).*/(adcolony|admob|ads|adsdk|aerserv|appbrain|applovin|appodeal|appodealx|appsflyer|bytedance/sdk/openadsdk|chartboost|flurry|fyber|hyprmx|inmobi|ironsource|mbrg|mbridge|mintegral|moat|mobfox|mobilefuse|mopub|my/target|ogury|Omid|onesignal|presage|smaato|smartadserver|snap/adkit|snap/appadskit|startapp|taboola|tapjoy|tappx|vungle)/.*>((.*(Banner|initAd|Interstitial|load|Native|(can|get|has|is|was)Ad|Rewarded|show|(fetch|refresh|render|request|video)Ad).*))\\(.*\\)Z\\n\\n\\s{4})move-result\\s([pv]\\d+)",
+          "replace": "const/4 $9, 0x0"
+        },
+        {
+          "search": "\"(http.*|//.*)(61\\.145\\.124\\.238|/2mdn\\.net|-ads\\.|\\.5rocks\\.io|\\.ad\\.|\\.adadapted|\\.admitad\\.|\\.admost\\.|\\.ads\\.|\\.aerserv\\.|\\.airpush\\.|\\.batmobil\\.|\\.chartboost\\.|\\.cloudmobi\\.|\\.conviva\\.|\\.dov-e\\.com|\\.fyber\\.|\\.mng-ads\\|\\.mydas\\.|\\.predic\\.|\\.talkingdata\\.|\\.tapdaq\\.|\\.tele\\.fm|\\.unity3d\\.|\\.unity\\.|\\.wapstart\\.|\\.xdrig\\.|\\.zapr\\.|\\/ad\\.|\\/ads|a4\\.tl|accengage|ad4push|ad4screen|ad-mail|ad\\..*_logging|ad\\.api\\.kaffnet\\.|ad\\.cauly\\.co\\.|adbuddiz|adc3-launch|adcolony|adfurikun|adincube|adinformation|adkmob|admax\\.|admixer|admob|admost|ads\\.mdotm\\.|adsafeprotected|adservice|adsmogo|adsrvr|adswizz|adtag|adtech\\.de|advert|adwhirl|adz\\.wattpad\\.|alimama\\.|alta\\.eqmob\\.|amazon-.*ads|amazon\\..*ads|amobee|analytics|anvato|appboy|appbrain|applovin|applvn|appmetrica|appnext|appodeal|appsdt|appsflyer|apsalar|avocarrot|axonix|banners-slb\\.mobile\\.yandex\\.net|banners\\.mobile\\.yandex\\.net|brightcove\\.|burstly|cauly|cloudfront|cmcm\\.|com\\.google\\.android\\.gms\\.ads\\.identifier\\.service\\.START|comscore|contextual\\.media\\.net|crashlytics|crispwireless|criteo\\.|dmtry\\.|doubleclick|duapps|dummy|flurry|fwmrm|gad|getads|gimbal|glispa|google\\.com\\/dfp|googleAds|googleads|googleapis\\..*\\.ad-.*|googlesyndication|googletagmanager|greystripe|gstatic|heyzap|hyprmx|iasds01|inmobi|inneractive|instreamatic|integralads|jumptag|jwpcdn|jwpltx|jwpsrv|kochava|localytics|madnet|mapbox|mc\\.yandex\\.ru|media\\.net|metrics\\.|millennialmedia|mixpanel|mng-ads\\.com|moat\\.|moatads|mobclix|mobfox|mobpowertech|moodpresence|mopub|native_ads|nativex\\.|nexage\\.|ooyala|openx\\.|pagead|pingstart|prebid|presage\\.io|pubmatic|pubnative|rayjump|saspreview|scorecardresearch|smaato|smartadserver|sponsorpay|startappservice|startup\\.mobile\\.yandex\\.net|statistics\\.videofarm\\.daum\\.net|supersonicads|taboola|tapas|tapjoy|tapylitics|target\\.my\\.com|teads\\.|umeng|unityads|vungle|zucks).*\"",
+          "replace": "\"127.0.0.1\""
+        }
+      ],
+      "group": "Ad patches"
+    },
+    {
+      "id": "ads-high",
+      "label": "High level ad patch",
+      "rules": [
+        {
+          "search": "(invoke(?!.*(close|Deactiv|Destroy|Dismiss|Disabl|error|player|remov|expir|fail|hide|skip|stop|Throw)).*/(adcolony|admob|ads|adsdk|aerserv|appbrain|applovin|appodeal|appodealx|appsflyer|bytedance/sdk/openadsdk|chartboost|flurry|fyber|hyprmx|inmobi|ironsource|mbrg|mbridge|mintegral|moat|mobfox|mobilefuse|mopub|my/target|ogury|Omid|onesignal|presage|smaato|smartadserver|snap/adkit|snap/appadskit|startapp|taboola|tapjoy|tappx|vungle)/.*>(request.*|(.*(activat|Banner|build|Event|exec|header|html|initAd|initi|JavaScript|Interstitial|load|log|MetaData|metri|Native|onAd|propert|report|response|Rewarded|show|trac|url|(fetch|refresh|render|video)Ad).*)|.*Request)\\(.*\\)V)",
+          "replace": "nop"
+        },
+        {
+          "search": "(invoke(?!.*(close|Deactiv|Destroy|Dismiss|Disabl|error|player|remov|expir|fail|hide|skip|stop|Throw)).*/(adcolony|admob|ads|adsdk|aerserv|appbrain|applovin|appodeal|appodealx|appsflyer|bytedance/sdk/openadsdk|chartboost|flurry|fyber|hyprmx|inmobi|ironsource|mbrg|mbridge|mintegral|moat|mobfox|mobilefuse|mopub|my/target|ogury|Omid|onesignal|presage|smaato|smartadserver|snap/adkit|snap/appadskit|startapp|taboola|tapjoy|tappx|vungle)/.*>(request.*|(.*(activat|Banner|build|Event|exec|header|html|initAd|initi|JavaScript|Interstitial|load|log|MetaData|metri|Native|(can|get|is|has|was)Ad|propert|report|response|Rewarded|show|trac|url|(fetch|refresh|render|video)Ad).*)|.*Request)\\(.*\\)Z\\n\\n\\s{4})move-result\\s([pv]\\d+)",
+          "replace": "const/4 $9, 0x0"
+        },
+        {
+          "search": "\"(http.*|//.*)(61\\.145\\.124\\.238|/2mdn\\.net|-ads\\.|\\.5rocks\\.io|\\.ad\\.|\\.adadapted|\\.admitad\\.|\\.admost\\.|\\.ads\\.|\\.aerserv\\.|\\.airpush\\.|\\.batmobil\\.|\\.chartboost\\.|\\.cloudmobi\\.|\\.conviva\\.|\\.dov-e\\.com|\\.fyber\\.|\\.mng-ads\\|\\.mydas\\.|\\.predic\\.|\\.talkingdata\\.|\\.tapdaq\\.|\\.tele\\.fm|\\.unity3d\\.|\\.unity\\.|\\.wapstart\\.|\\.xdrig\\.|\\.zapr\\.|\\/ad\\.|\\/ads|a4\\.tl|accengage|ad4push|ad4screen|ad-mail|ad\\..*_logging|ad\\.api\\.kaffnet\\.|ad\\.cauly\\.co\\.|adbuddiz|adc3-launch|adcolony|adfurikun|adincube|adinformation|adkmob|admax\\.|admixer|admob|admost|ads\\.mdotm\\.|adsafeprotected|adservice|adsmogo|adsrvr|adswizz|adtag|adtech\\.de|advert|adwhirl|adz\\.wattpad\\.|alimama\\.|alta\\.eqmob\\.|amazon-.*ads|amazon\\..*ads|amobee|analytics|anvato|appboy|appbrain|applovin|applvn|appmetrica|appnext|appodeal|appsdt|appsflyer|apsalar|avocarrot|axonix|banners-slb\\.mobile\\.yandex\\.net|banners\\.mobile\\.yandex\\.net|brightcove\\.|burstly|cauly|cloudfront|cmcm\\.|com\\.google\\.android\\.gms\\.ads\\.identifier\\.service\\.START|comscore|contextual\\.media\\.net|crashlytics|crispwireless|criteo\\.|dmtry\\.|doubleclick|duapps|dummy|flurry|fwmrm|gad|getads|gimbal|glispa|google\\.com\\/dfp|googleAds|googleads|googleapis\\..*\\.ad-.*|googlesyndication|googletagmanager|greystripe|gstatic|heyzap|hyprmx|iasds01|inmobi|inneractive|instreamatic|integralads|jumptag|jwpcdn|jwpltx|jwpsrv|kochava|localytics|madnet|mapbox|mc\\.yandex\\.ru|media\\.net|metrics\\.|millennialmedia|mixpanel|mng-ads\\.com|moat\\.|moatads|mobclix|mobfox|mobpowertech|moodpresence|mopub|native_ads|nativex\\.|nexage\\.|ooyala|openx\\.|pagead|pingstart|prebid|presage\\.io|pubmatic|pubnative|rayjump|saspreview|scorecardresearch|smaato|smartadserver|sponsorpay|startappservice|startup\\.mobile\\.yandex\\.net|statistics\\.videofarm\\.daum\\.net|supersonicads|taboola|tapas|tapjoy|tapylitics|target\\.my\\.com|teads\\.|umeng|unityads|vungle|zucks).*\"",
+          "replace": "\"127.0.0.1\""
+        }
+      ],
+      "group": "Ad patches"
+    },
+    {
+      "id": "analytics",
+      "label": "ANALYTICS REMOVAL PATCH",
+      "rules": [
+        {
+          "search": "const-string (.*), \"((https|http|www)(:\\/\\/)?(www(?:.)?)?)?(.*appsflyer(sdk)?\\.com(.api)?(.*)?|audience.network(.dex)?|\\.%s\\.facebook\\.com.*audience_network.*server_side_reward|(%s)?\\.facebook\\.com.*adnw_logging.*|graph\\.%s\\.facebook\\.com.*|graph.\\%s|pagead2\\.googlesyndication\\.com.pagead.*|\\.googleapis\\.com.*auth.*games_lite|\\.googleapis\\.com.*auth.*games(?:\\.firstparty)?|app.measurement\\.com(?:.*)?|firebaseinstallations.googleapis.com(.*)?|com\\.google\\.firebase\\.analytics.*|.*\\.moatads\\.com.*|\\.mopub\\.com\\/optout|(ads|analytics)\\.mopub\\.com.*|ad\\.mail\\.ru\\/|(config|gateway|scar)\\.unityads\\.(unity3d\\.com|unitychina\\.cn).*|ads\\.api\\.vungle\\.com\\/|api\\.vungle\\.com\\/|vungle\\.com\\/privacy\\/|cdn.*vungle.com.*|\\w\\.crashlytics\\.com\\/spi.*events|settings\\.crashlytics\\.com\\/spi.*platforms\\/android\\/apps\\/%s\\/settings|ssdk\\.adkmob.*|cm\\.adkmob\\.com.*|.*doubleclick.net|(.*)?googleadservices(.*)?|googleads.*net.*|(.*)googlesyndication.com(.*)?|.*gstatic.*|app\\.appsflyer\\.com\\/|%s(attr|adrevenue|conversions|launches|inapps|monitorsdk|validate|pia|gcdsdk|onelink|ars|viap|validate-and-log).%s/((install_data\\/|shortlink-sdk\\/)?(api/(remote-debug\\/)?)?v.*|remote-debug\\/exception-manager)|%scdn-%s(test)?settings.%s/android/v.*|\\w\\.amazon-adsystem\\.com\\/|(.*)?google-analytics\\.com(.*)?|com\\.google.android.gms.analytics(.*)?|.*googletagmanager\\.com.*|cdn\\d\\.inner-active.*html|(.*)?fyber.com(.*)?|com\\.google\\.(firebase\\.)?analytics(.*)?|help\\.branch\\.io.*|branch.app.link.*|mobile\\.martadserver\\.com|mediationsdk\\.smartadserverapis.*|webview\\.unityads.*|(.*)?ads\\.vungle\\.com(.*)?|privacy.vungle.com.|(cdn|api.*)\\.branch\\.io\\/|adc3-launch-staging\\.adcolony\\.com.*|wd\\.adcolony\\.com\\/logs|data\\.flurry\\.com.*|cfg\\.flurry\\.com\\/sdk.*|fev\\.fyber\\.com\\/event|googleapis\\.com\\/auth\\/games|adservice\\.google\\.com.*|csi\\.gstatic\\.com\\/csi|firebaseapp\\.com|firebase-settings\\.crashlytics\\.com.*|marketplace-android-.*\\.hyprmx\\.com|(.*)?supersonicads\\.com.*|graph\\.facebook\\.com.*|.*\\.tapjoy.*\\.com\\/|(io\\.)?(opencensus.*|opentelemetry\\.).*|telemetry.*.pvp.net.*|(api.*\\.)?.*amplitude\\.com.*|prod\\.cm.*|googlemobileadssdk.*|api.*adsdk.*|.*amazonaws\\.com(.*)?|.*smartadserver\\.com.*|adqualitysupport\\@smaato.com|smaato.com(.*)?|.*openx\\.com.*|(startup.)?mobile.yandex.*net(.*)?|com.yandex.metrica.IMetricaService.*|yandex.com.*html|YandexMetricaNativeModule|.*appmetrica.yandex.com.*|.*appnext\\.com.*|(quantum4you|qsoftmobile)\\.com.*|ad.api.kaffnet|(app|gdpr|subscription).*adjust.*|ssrv.adjust.*|adjust\\.com.terms.*|certificate.mobile.yandex.net|zestadz|sb.scorecardresearch|revmob|r.my.com\\/mobile|plus1.wapstart.ru|nexage|moolah|montexi|mobfox|boxdigital\\/sdk\\/ad|.*https.*startapp.*|(.*)?pubmatic.com(.*)?|herokuapp.appodeal.com(.*)?|.*chartboost.com(.*)?|(.*)?pubnative.net(.*)?|.*ads.com.click.*|(.*)?googleapis.*admob(.*)?|admob.*appspot.com(.*)?|admob.com|d.*cloudfront.net.*|sb.scorecardresearch.com(.*)?|ad.mail.ru\\/.*|((med-api|afa(-api)?|resources).)?admost.(github.io|com)(.*)?|github.com.*AzureAd.*|firebaseappcheck.googleapis.com.*|(sdk|api).appbrain.com(.*)?|.*com.appbrain|analytics.us.tiktok.com.*|(firebase)((remoteconfig|installations|logging|inappmessaging)(.googleapis.com))|.*amazon-adsystem.com.*|api.onesignal.com.|config.inmobi.cn.*|schemas\\.android.*inmobi\\.ads|.*inmobicdn\\.net\\/sdk.*|.*config\\.inmobi\\.com\\/config-server\\/.*|unif-id\\.ssp\\.inmobi\\.com\\/fetch|\\.inmobi\\.com\\/products\\/sdk.*|.*inmobi.com.*|crash-metrics\\.sdk\\.inmobi\\.com\\/trace|telemetry\\.sdk\\.inmobi\\.com\\/metrics|ads.inmobi.*sdk|supply\\.inmobicdn\\.net.*|(assets)?.applovin\\.com.*|assets(.)?applovin\\.com.*|.*appl(o)?v(i)?n.com(.)?|(prod.*applovin\\.com(.*)?|rt\\.applovin\\.com(.*)?|(dash|docs|sts)\\.applovin\\.com.*|ms\\.(applvn|applovin)\\.com(.*)?|prod.*analytics.*|prodregistry.*org.*|featureassets.org.*|compliance\\.iabtechnologylab\\.com.*APPLOVIN.*|developers\\.applovin\\.com.*|(?:.*)?vid\\.applovin\\.com(?:.*)?)|imasdk.googleapis.com(.*)?|mobile-data.onetrust.io.|mobile-data.|onetrust.io|zc.adswizz.com.*|sdk.*braze.com(.*)?|sondheim.braze.com(.*)?|..appbaqend.com.*|clarity.ms.*|api.mixpanel.com|.*tiktokpangle.*|.*pangle.io.*|pangleglobal.com.|gecko-pangle-sg.byteoversea.com|pangle.ads|console.firebase.google.com|(gov-)?mobile-(collector|crash).*(nr-data.net|newrelic.com)|.*(prebid.mobile.android|logTelemetryevent.*function).*|wsmetrics.batch.com(.*)?|\\<.*(script|function).*(console.log|celtra|googleAdsJsInterface|omsdk).*|.*(console.log|celtra|googleAdsJsInterface|omsdk|applovin).*(script|function|window|url).*)\"",
+          "replace": "const-string $1, \"http://127.0.0.1/\"",
+          "variant": "new"
+        },
+        {
+          "search": "(\\.field (?:private|public|static|protected)?(?:final)?(?:static)? (?:final)?(?:.*):Ljava\\/lang\\/String;) = \"((https|http|www|www.*)(:\\/\\/)?(www|www.*)?)?(api.*advertising.*com.*|adc3-launch\\.adcolony\\.com.*|audience_network(.dex)?|gamma.*advertising.*com.*|schemas\\.applovin\\.com\\/android\\/.*|\\.applovin\\.com\\/privacy\\/|\\.facebook\\.com\\/adnw_logging\\/|graph\\.\\%s|mediation\\.fyber\\.com\\/mediate|\\.googleapis\\.com\\/auth\\/games(.*)?|firebaseappcheck.googleapis.com(.*)?|firebase-settings\\.crashlytics\\.com(.*)?|com.google.firebase.analytics.FirebaseAnalytics|firebaseinstallations.googleapis.com(.*)?|marketplace-android-.*\\.hyprmx\\.com|.*inmobi\\.com.*|\\/config\\/secure\\.cfg|(.*)?supersonicads\\.com(.*)?|.*tapjoy.*\\.com\\/|.*unityads\\.unity3d\\.com(.*)?|.*sdk.mediation.unity3d.com.*|(.*)?vungle\\.com.*|.*pangle.*|.*mintegral.*|prod.*(advertising|analytics).*|prodregistry.*org.*|featureassets.org.*|(.*)?log.*inmobi.*|(api.*adsdk.*)|mobile\\.smartadserver\\.com|.*ads.*vungle.*|.*amazonaws.com.*|(app|gdpr|subscription|ssrv)(.*)?adjust.*|adqualitysupport.smaato.com|ad.mail.ru.*|mobile.yandexadexchange.net|startapp\\.com.*|googlemobileadssdk.*|pagead2\\.googlesyndication\\.com.pagead.*|adservice.google.com(.*)?|(.*)?pubmatic.com(.*)?|(.*)?pubnative.net(.*)?|(.*)?admob.com(.*)?|sb.scorecardresearch.com(.*)?|cdn.appnext.com(?:.*)|admost.(github.io|com)(.*)?|.*amplitude.com.|(cdn|api|api2).branch.io.|.*amazon-adsystem.com.*|api.onesignal.com.|zc.adswizz.com.*|sdk.*braze.com|..appbaqend.com.*|wsmetrics.batch.com(.*)?|(gov-)?mobile-(collector|crash).*(nr-data.net|newrelic.com)|.*tiktokpangle.*)\"",
+          "replace": "$1 = \"http://127.0.0.1/\"",
+          "variant": "new"
+        },
+        {
+          "search": "const-string (.*), \"(hts\\/|tp:\\/)([^\"]*)\"\\s+const-string (.*), \"(?!\\2)(hts\\/|tp:\\/)([^\"]*)\"",
+          "replace": "const-string $1, \"http://127.0.0.1/\"\\n\\n    const-string $4, \"http://127.0.0.1/\"",
+          "variant": "new"
+        },
+        {
+          "search": "((\\<(activity(-alias)?|receiver|service|provider)[^<]*\\s+android:name=\"(com.)?(yandex.metrica.*|yandex.mobile.ads.*|mbridge.msdk.*|io.appmetrica.analytics.*|bytedance.sdk.*|bytedance.(sdk|applog).*|ironsource.mediationsdk.*|huawei.(agconnect|hms).*|huawei.openalliance.ad.*|my.tracker.campaign.Campaign.*|appsflyer.*|google.android.gms.(analytics.*|TagManager(.*)?|measurement.*)|chartboost.sdk.*|io.presage.*|ogury.core.*|clevertap.android.*|com.taboola.android.*|optimizely.ab.android.*|google.android.datatransport.*|google.firebase.analytics.*|io.invertase.firebase.(crashlytics|messaging|app).ReactNativeFirebase.*|contentsquare.android.*|startapp.sdk.*|adjust.sdk.*|smartadserver.android.library.*|appnexus.opensdk.|tv.teads.sdk.*|yoc.visx.sdk.*|moengage.*|amazon.device.iap.*|amazon.device.ads.*|androidx.work.impl.diagnostics.*|inmobi.(commons|ads|androidsdk).*|org.altbeacon.*|com.adxcorp.ads.*|.*amazonaws.*|google.ads.*|tradplus.ads.*|anythink.(core|basead|expressad).*|org.acra.(sender.JobSenderService|sender.LegacySenderService|attachment.AcraContentProvider|receiver.*)|singular.sdk.SingularInstallReceiver|heytap.msp.push.service.(.*data.*)|sensorsdata.analytics.*|wandoujia.zendesk.*|com.appbrain.AppBrain.*|cleveradssolutions.internal.*|io.bidmachine.*|com.instabug.*|moloco.sdk.*|tp.adx.sdk.*|tradplus.crosspro.*|io.sentry.kotlin.multiplatform.SentryContextProvider|onesignal.notification(DismissReceiver|OpenedReceiver(.*)?)|onesignal(.notifications.(services|receivers))?.(FCMBroadcastReceiver|HmsMessageServiceOneSignal|FCMIntentService|NotificationOpenedActivityHMS|UpgradeReceiver|BootUpReceiver)|braze.(push|ui|braze).*|appodeal.(ads|consent).*|net.pubnative.*|tech.crackle.cracklertbsdk.vast.*|tech.crackle.core_sdk.ads.*|.*appnext\\.core.*|jio.jioads.*|alibaba.analytics.*|xiaomi.push.service.receivers.(NetworkStatusReceiver|PingReceiver)|sina.weibo.sdk.(share.WbShareTransActivity|web.WeiboSdkWebActivity)|taobao.(((agoo|accs).(ChannelService.*|AgooCommondReceiver|data.MsgDistributeService|internal.AccsJobService|TaobaoMessageIntentReceiverService))|(highway.receiver.SendEventReceiver|process.interaction.service.*))|taobao.accs.(ServiceReceiver|EventReceiver)|taobao.android.jarviswe.receiver.*|flatads.sdk.*|com.leanplum.*|io.huq.sourcekit.*)\"[^>]*>(\\s+\\<(intent-filter|meta-data|action|data|category|property)\\>?[^>]*>)+(\\s+\\<\\/intent-filter\\>\\s+)?(\\<(intent-filter|meta-data|action|data|category)[^>]*>)?(\\s+)?(\\<\\/(reciever|service|provider)\\>)?\\<\\/(activity(-alias)?|receiver|service|provider)\\>)|(\\<(meta-data|uses-library)\\s+android:name=\"(com.)?(((google|firebase)_(performance|analytics|crashlytics)_(default_allow_(analytics_storage|ad_(personalization_signals|storage|user_data)?)|((adid_|ssaid_)?collection_|automatic_screen_reporting_|deferred_deep_link_)(enabled|deactivated)))|(in_app_messaging_auto_collection_enabled|firebase_inapp_messaging_auto_data_collection_enabled|firebase_crash_collection_enabled)|app_data_collection_default_enabled|unity3d.services.core.configuration.AdsSdkInitializer|google.android.gms.ads.*|android.ext.adservices|io.sentry.(auto-init|release|ndk.scope.*|proguard.*|traces.*|attach.*)|contentsquare.android.*|bugsnag.android.*|yandex.mobile.ads.*|bytedance.sdk.pangle.*|bytedance.(sdk|applog).*|google.android.play.billingclient.*|clevertap.*|(.*)?amazon.client.metrics.api(.*)?|facebook.sdk.(.*LogAppEvent.*|Advertiser.*|.*LogEnabled)|firebase_performance_logcat_enabled|delivery_metrics_exported_to_big_query_enabled|BaiduMobAd.*|sensorsdata.analytics.*|moloco.sdk.*|huawei.hms.(client.service.*|min_api_level.*)|io.sentry.gradle-plugin-integrations|onesignal.(BadgeCount|Notification.*)|mobilefuse.sdk.disable_auto_init|io.branch.sdk.(BranchKey|TestMode).*|appsflyer.*)\"[^>]*>)|(\\<intent\\>\\s*\\<(package|action)\\sandroid:name=\"(com.)?(google.android.apps.play.billing.*|android.vending.billing.*|applovin.*|appsflyer.*|com.singular.preinstall.*|huawei.hms.core(.*)?)\\s*\\<\\/intent\\>)|(\\<package\\sandroid:name=\"(com.)?(appnext.core|pubmatic.openwrapapp|huawei.(hms|hff|hwid.*))\" \\/\\>))",
+          "replace": "<!-- -->",
+          "variant": "new"
+        },
+        {
+          "search": "\\<(activity|provider|service|receiver|property|uses-permission)[^>]*\\s+android:name=\"(com.)?((BIND_GET_INSTALL_REFERRER_SERVICE|android.billingclient.api.ProxyBillingActivity(V2)?|android.permission.(AD_ID|AD_SERVICES_CONFIG|ACCESS_ADSERVICES_(AD_ID|ATTRIBUTION|TOPICS))|google.android.(gms.oss.licenses.(OssLicensesMenuActivity|OssLicensesActivity)|ads.mediationtestsuite.activities.(HomeActivity|NetworkDetailActivity|ConfigurationItemDetailActivity|ConfigurationItemsSearchActivity)|gms.permission.AD_ID|gms.ads.(AdActivity|OutOfContextTestingActivity|NotificationHandlerActivity)|finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE|tv.ads.controls.FallbackImageActivity)|amazon.device.ads.*|facebook.ads.*|amazon.aps.ads.*|applovin.adview.(AppLovinInterstitialActivity|AppLovinFullscreenThemedActivity)|huawei.appmarket.service.commondata.permission.GET_COMMON_DATA|inmobi.(cmp|choice|signals|commons|ads|androidsdk|rendering).*|unity3d.(services.)?ads.(adunit|adplayer).(AdUnitActivity|FullScreenWebViewDisplay|AdUnitTransparentActivity|AdUnitTransparentSoftwareActivity|AdUnitSoftwareActivity)|vungle.ads.internal.*|io.bidmachine.*|ironsource.(sdk.)?(controller.)?(OpenUrlActivity|InterstitialActivity|mediationsdk.testSuite.TestSuiteActivity|controller.ControllerActivity)|pubmatic.((sdk.)?(common.browser.POBInternalBrowserActivity|webrendering.mraid.POBVideoPlayerActivity|webrendering.ui.POBFullScreenActivity))|fyber.ads.ofw.OfferWallActivity|fyber.inneractive.sdk.activities.(InneractiveInternalBrowserActivity|InneractiveFullscreenAdActivity|InneractiveRichMediaVideoPlayerActivityCore|InternalStoreWebpageActivity|FyberReportAdActivity)|mbridge.msdk.(newreward.player.MBRewardVideoActivity|interstitial.view.MBInterstitialActivity|out.LoadingActivity|activity.MBCommonActivity|reward.player.MBRewardVideoActivity)|adcolony.sdk.(AdColonyAdViewActivity|AdColonyInterstitialActivity)|tapjoy.(TJWebViewActivity|TJContentActivity|TJAdUnitActivity)|smaato.sdk.*|bytedance.(sdk|applog).*|startapp.sdk.ads(base.consent.ConsentActivity|.(interstitials.OverlayActivity|list3d.List3DActivity))|current.android.feature.ads.report.AdStackReportActivity|my.target.common.MyTargetActivity|kidoz.sdk.api.ui_views.interstitial.KidozAdActivity|chartboost.sdk.(view.)?(CBImpressionActivity|internal.clickthrough.EmbeddedBrowserActivity|FullScreenAdActivity)|tv.superawesome.sdk.publisher.(SAInterstitialAd|SAVideoActivity|managed.SAManagedAdActivity)|ogury.cm.ConsentActivity|ogury.ad.interstitial.ui.Interstitial(Activity|Android8TransparentActivity|Android8RotableActivity)?|yandex.mobile.ads.*|yandex.metrica.*|braintreepayments.api.(threedsecure.ThreeDSecureWebViewActivity|GooglePaymentActivity|AndroidPayActivity|BraintreeBrowserSwitchActivity)|sns.payments.(offers.push.PaymentOfferPushActivity|google.recharge.GooglePurchaseCurrencyActivity)|mopub.*|criteo.publisher.*|io.adjoe.sdk.AdjoeActivity|mobilefuse.sdk.*|rendering.splashad.MobileFuseSplashAdActivity|wortise.ads.(appopen.AppOpenActivity|interstitial.InterstitialActivity)|facebook.ads.AudienceNetworkContentProvider|google.android.gms.measurement.AppMeasurement(Receiver|Service|JobService)|google.android.gms.(analytic.*|ads.*|TagManager(.*)?)|android.adservices.AD_SERVICES_CONFIG|loopme.views.activity.(BaseActivity|MraidVideoActivity)|io.didomi.sdk.(notice.ctv.TVNoticeDialogActivity|preferences.ctv.TVPreferencesDialogActivity)|adadapted.android.sdk.core.view.AaWebViewPopupActivity|applovin.sdk.AppLovinInitProvider|ironsource.lifecycle.*|PreloadInfoContentProvider)|yandex.mobile.ads.*|explorestack.iab.(mraid.Mraid(DialogActivity|Activity)|vast.activity.VastActivity)|cn.thinkingdata.analytics.utils.broadcast.TDReceiver|org.acra.(sender.JobSenderService|sender.LegacySenderService|attachment.AcraContentProvider|receiver.*)|io.sentry.android.core.(SentryInitProvider|SentryPerformanceProvider)|io.sentry.kotlin.multiplatform.SentryContextProvider|io.invertase.firebase.(crashlytics|messaging|app).ReactNativeFirebase.*|adjust.sdk.SystemLifecycleContentProvider|appnext.ads.*|my.target.common.MyTargetContentProvider|appnext.banners.BannerActivity|appnext.core.result.*|.*appnext\\.(com|core).*|sg.bigo.ads.*|helpshift.(activities|unityproxy).*|anzu.sdk.*|huawei.(agconnect|hms).*|huawei.openalliance.ad.*|my.tracker.campaign.Campaign.*|vk.api.sdk.*|hyprmx.android.sdk.*|google.ads.*|clevertap.android.*|appsee.AppseeBackgroundUploader|bugsnag.android.internal.*|com.taboola.android.*|tappx.sdk.android.*|gomfactory.adpie.sdk.*|igaworks.ssp.part.*|kakao.adfit.*|mobon.sdk.*|.*admixer.*|coupang.ads.*|vungle.(warren|ads).*|net.pubnative.*|tech.crackle.cracklertbsdk.vast.*|tech.crackle.core_sdk.ads.*|applovin.*|microsoft.appcenter.loader.AppCenterLoader|google.android.datatransport.*|contentsquare.android.*|startapp.sdk.*|co.notix.interstitial.InterstitialActivity|io.presage.*|gameanalytics.*|five_corp.ad.*|smartadserver.android.library.*|admost.sdk.*|net.nend.android.internal.ui.activities.*|mngads.(sdk|service).*|yoc.visx.sdk.*|tv.teads.sdk.*|appnexus.opensdk.*|org.prebid.mobile.*|moengage.*|adswizz.interactivead.*|io.appmetrica.analytics.*|onesignal.notification(DismissReceiver|OpenedReceiver(.*)?)|onesignal.((notifications|core).(receivers|services|activities).)?(FCMBroadcastReceiver|FCMIntentService|NotificationDismissReceiver|NotificationOpenedActivity(.*)?)|feedad.*|rtb.sdk.*|org.altbeacon.*|com.adxcorp.ads.*|.*amazonaws.*|(.*)?amazon.*metrics(.*)?|miui.systemAdSolution.*|sina.weibo.sdk.component.WeiboSdkBrowser|tradplus.ads.*|anythink.(core|basead|expressad).*|benchmark.*|heytap.msp.push.service.(.*data.*)|wandoujia.zendesk.*|com.appbrain.AppBrain.*|cleveradssolutions.internal.*|com.instabug.*|moloco.sdk.*|tp.adx.sdk.*|tradplus.crosspro.*|uxcam.service.HttpPostService|braze.(push|ui|braze).*|appodeal.(ads|consent).*|tutelatechnologies.sdk.framework.TutelaSDKService|mbridge.msdk.*|jio.jioads.*|alibaba.analytics.*|xiaomi.mipush.sdk.(PushMessageHandler|MessageHandleService)|xiaomi.push.service.(XMPushService|XMJobService)|sina.weibo.sdk.(share.WbShareTransActivity|web.WeiboSdkWebActivity)|taobao.((agoo|accs).(ChannelService.*|AgooCommondReceiver|data.MsgDistributeService|internal.AccsJobService|TaobaoMessageIntentReceiverService)|highway.receiver.SendEventReceiver|process.interaction.service.*)|flatads.sdk.*|com.leanplum.*|io.huq.sourcekit.*)\"[^>]*>",
+          "replace": "<!-- -->",
+          "variant": "new"
+        },
+        {
+          "search": "const-string (.*), \"((https|http|www)(:\\/\\/)?(www(?:.)?)?)?(.*appsflyer(sdk)?\\.com(.api)?(.*)?|audience.network(.dex)?|\\.%s\\.facebook\\.com.*audience_network.*server_side_reward|(%s)?\\.facebook\\.com.*adnw_logging.*|graph\\.%s\\.facebook\\.com.*|graph.\\%s|pagead2\\.googlesyndication\\.com.pagead.*|\\.googleapis\\.com.*auth.*games_lite|\\.googleapis\\.com.*auth.*games(?:\\.firstparty)?|app.measurement\\.com(?:.*)?|firebaseinstallations.googleapis.com(.*)?|com\\.google\\.firebase\\.analytics.*|.*\\.moatads\\.com.*|\\.mopub\\.com\\/optout|(ads|analytics)\\.mopub\\.com.*|ad\\.mail\\.ru\\/|(config|gateway|scar)\\.unityads\\.(unity3d\\.com|unitychina\\.cn).*|ads\\.api\\.vungle\\.com\\/|api\\.vungle\\.com\\/|vungle\\.com\\/privacy\\/|cdn.*vungle.com.*|\\w\\.crashlytics\\.com\\/spi.*events|settings\\.crashlytics\\.com\\/spi.*platforms\\/android\\/apps\\/%s\\/settings|ssdk\\.adkmob.*|cm\\.adkmob\\.com.*|.*doubleclick.net|(.*)?googleadservices(.*)?|googleads.*net.*|(.*)googlesyndication.com(.*)?|.*gstatic.*|app\\.appsflyer\\.com\\/|%s(attr|adrevenue|conversions|launches|inapps|monitorsdk|validate|pia|gcdsdk|onelink|ars|viap|validate-and-log).%s/((install_data\\/|shortlink-sdk\\/)?(api/(remote-debug\\/)?)?v.*|remote-debug\\/exception-manager)|%scdn-%s(test)?settings.%s/android/v.*|\\w\\.amazon-adsystem\\.com\\/|(.*)?google-analytics\\.com(.*)?|com\\.google.android.gms.analytics(.*)?|.*googletagmanager\\.com.*|cdn\\d\\.inner-active.*html|(.*)?fyber.com(.*)?|com\\.google\\.(firebase\\.)?analytics(.*)?|help\\.branch\\.io.*|branch.app.link.*|mobile\\.martadserver\\.com|mediationsdk\\.smartadserverapis.*|webview\\.unityads.*|(.*)?ads\\.vungle\\.com(.*)?|privacy.vungle.com.|(cdn|api.*)\\.branch\\.io\\/|adc3-launch-staging\\.adcolony\\.com.*|wd\\.adcolony\\.com\\/logs|data\\.flurry\\.com.*|cfg\\.flurry\\.com\\/sdk.*|fev\\.fyber\\.com\\/event|googleapis\\.com\\/auth\\/games|adservice\\.google\\.com.*|csi\\.gstatic\\.com\\/csi|firebaseapp\\.com|firebase-settings\\.crashlytics\\.com.*|marketplace-android-.*\\.hyprmx\\.com|(.*)?supersonicads\\.com.*|graph\\.facebook\\.com.*|.*\\.tapjoy.*\\.com\\/|(io\\.)?(opencensus.*|opentelemetry\\.).*|(api.*\\.)?.*amplitude\\.com.*|prod\\.cm.*|googlemobileadssdk.*|api.*adsdk.*|.*amazonaws\\.com(.*)?|.*smartadserver\\.com.*|adqualitysupport\\@smaato.com|smaato.com(.*)?|.*openx\\.com.*|(startup.)?mobile.yandex.*net(.*)?|com.yandex.metrica.IMetricaService.*|yandex.com.*html|YandexMetricaNativeModule|.*appmetrica.yandex.com.*|.*appnext\\.com.*|(quantum4you|qsoftmobile)\\.com.*|ad.api.kaffnet|(app|gdpr|subscription).*adjust.*|ssrv.adjust.*|adjust\\.com.terms.*|certificate.mobile.yandex.net|zestadz|sb.scorecardresearch|revmob|r.my.com\\/mobile|plus1.wapstart.ru|nexage|moolah|montexi|mobfox|boxdigital\\/sdk\\/ad|.*https.*startapp.*|(.*)?pubmatic.com(.*)?|herokuapp.appodeal.com(.*)?|.*chartboost.com(.*)?|(.*)?pubnative.net(.*)?|.*ads.com.click.*|(.*)?googleapis.*admob(.*)?|admob.*appspot.com(.*)?|admob.com|d.*cloudfront.net.*|sb.scorecardresearch.com(.*)?|ad.mail.ru\\/.*|((med-api|afa(-api)?|resources).)?admost.(github.io|com)(.*)?|github.com.*AzureAd.*|firebaseappcheck.googleapis.com.*|(sdk|api).appbrain.com(.*)?|.*com.appbrain|analytics.us.tiktok.com.*|(firebase)((remoteconfig|installations|logging|inappmessaging)(.googleapis.com))|.*amazon-adsystem.com.*|api.onesignal.com.|config.inmobi.cn.*|schemas\\.android.*inmobi\\.ads|.*inmobicdn\\.net\\/sdk.*|.*config\\.inmobi\\.com\\/config-server\\/.*|unif-id\\.ssp\\.inmobi\\.com\\/fetch|\\.inmobi\\.com\\/products\\/sdk.*|.*inmobi.com.*|crash-metrics\\.sdk\\.inmobi\\.com\\/trace|telemetry\\.sdk\\.inmobi\\.com\\/metrics|ads.inmobi.*sdk|supply\\.inmobicdn\\.net.*|(assets)?.applovin\\.com.*|assets(.)?applovin\\.com.*|.*appl(o)?v(i)?n.com(.)?|(prod.*applovin\\.com(.*)?|rt\\.applovin\\.com(.*)?|(dash|docs|sts)\\.applovin\\.com.*|ms\\.(applvn|applovin)\\.com(.*)?|prod.*analytics.*|compliance\\.iabtechnologylab\\.com.*APPLOVIN.*|developers\\.applovin\\.com.*|(?:.*)?vid\\.applovin\\.com(?:.*)?)|imasdk.googleapis.com(.*)?|mobile-data.onetrust.io.|mobile-data.|onetrust.io|zc.adswizz.com.*|sdk.*braze.com(.*)?|sondheim.braze.com(.*)?|..appbaqend.com.*|clarity.ms.*|api.mixpanel.com|.*tiktokpangle.*com.*|console.firebase.google.com|(gov-)?mobile-(collector|crash).*(nr-data.net|newrelic.com)|.*(prebid.mobile.android|logTelemetryevent.*function).*|wsmetrics.batch.com(.*)?|\\<.*(script|function).*(console.log|celtra|googleAdsJsInterface|omsdk).*|.*(console.log|celtra|googleAdsJsInterface|omsdk|applovin).*(script|function|window|url).*)\"",
+          "replace": "const-string $1, \"http://127.0.0.1/\"",
+          "variant": "old"
+        },
+        {
+          "search": "(\\.field (?:private|public|static|protected)?(?:final)?(?:static)? (?:final)?(?:.*):Ljava\\/lang\\/String;) = \"((https|http|www|www.*)(:\\/\\/)?(www|www.*)?)?(api.*advertising.*com.*|adc3-launch\\.adcolony\\.com.*|audience_network(.dex)?|gamma.*advertising.*com.*|schemas\\.applovin\\.com\\/android\\/.*|\\.applovin\\.com\\/privacy\\/|\\.facebook\\.com\\/adnw_logging\\/|graph\\.\\%s|mediation\\.fyber\\.com\\/mediate|\\.googleapis\\.com\\/auth\\/games(.*)?|firebaseappcheck.googleapis.com(.*)?|firebase-settings\\.crashlytics\\.com(.*)?|com.google.firebase.analytics.FirebaseAnalytics|firebaseinstallations.googleapis.com(.*)?|marketplace-android-.*\\.hyprmx\\.com|.*inmobi\\.com.*|\\/config\\/secure\\.cfg|(.*)?supersonicads\\.com(.*)?|.*tapjoy.*\\.com\\/|.*unityads\\.unity3d\\.com(.*)?|.*sdk.mediation.unity3d.com.*|(.*)?vungle\\.com.*|.*pangle.*|.*mintegral.*|prod.*(advertising|analytics).*|(.*)?log.*inmobi.*|(api.*adsdk.*)|mobile\\.smartadserver\\.com|.*ads.*vungle.*|.*amazonaws.com.*|(app|gdpr|subscription|ssrv)(.*)?adjust.*|adqualitysupport.smaato.com|ad.mail.ru.*|mobile.yandexadexchange.net|startapp\\.com.*|googlemobileadssdk.*|pagead2\\.googlesyndication\\.com.pagead.*|adservice.google.com(.*)?|(.*)?pubmatic.com(.*)?|(.*)?pubnative.net(.*)?|(.*)?admob.com(.*)?|sb.scorecardresearch.com(.*)?|cdn.appnext.com(?:.*)|admost.(github.io|com)(.*)?|.*amplitude.com.|(cdn|api|api2).branch.io.|.*amazon-adsystem.com.*|api.onesignal.com.|zc.adswizz.com.*|sdk.*braze.com|..appbaqend.com.*|wsmetrics.batch.com(.*)?|(gov-)?mobile-(collector|crash).*(nr-data.net|newrelic.com))\"",
+          "replace": "$1 = \"http://127.0.0.1/\"",
+          "variant": "old"
+        },
+        {
+          "search": "const-string (.*), \"(hts\\/|tp:\\/)([^\"]*)\"\\s+const-string (.*), \"(?!\\2)(hts\\/|tp:\\/)([^\"]*)\"",
+          "replace": "const-string $1, \"http://127.0.0.1/\"\\n\\n    const-string $4, \"http://127.0.0.1/\"",
+          "variant": "old"
+        },
+        {
+          "search": "((\\<(activity(-alias)?|receiver|service|provider)[^<]*\\s+android:name=\"(com.)?(yandex.metrica.*|yandex.mobile.ads.*|mbridge.msdk.*|io.appmetrica.analytics.*|bytedance.sdk.*|bytedance.(sdk|applog).*|ironsource.mediationsdk.*|huawei.(agconnect|hms).*|huawei.openalliance.ad.*|my.tracker.campaign.Campaign.*|appsflyer.*|google.android.gms.(analytics.*|TagManager(.*)?|measurement.*)|chartboost.sdk.*|io.presage.*|ogury.core.*|clevertap.android.*|com.taboola.android.*|optimizely.ab.android.*|google.android.datatransport.*|google.firebase.analytics.*|io.invertase.firebase.(crashlytics|messaging|app).ReactNativeFirebase.*|contentsquare.android.*|startapp.sdk.*|adjust.sdk.*|smartadserver.android.library.*|appnexus.opensdk.|tv.teads.sdk.*|yoc.visx.sdk.*|moengage.*|amazon.device.iap.*|amazon.device.ads.*|androidx.work.impl.diagnostics.*|inmobi.(commons|ads|androidsdk).*|org.altbeacon.*|com.adxcorp.ads.*|.*amazonaws.*|google.ads.*|tradplus.ads.*|anythink.(core|basead|expressad).*|org.acra.(sender.JobSenderService|sender.LegacySenderService|attachment.AcraContentProvider|receiver.*)|singular.sdk.SingularInstallReceiver|heytap.msp.push.service.(.*data.*)|sensorsdata.analytics.*|wandoujia.zendesk.*|com.appbrain.AppBrain.*|cleveradssolutions.internal.*|io.bidmachine.*|com.instabug.*|moloco.sdk.*|tp.adx.sdk.*|tradplus.crosspro.*|io.sentry.kotlin.multiplatform.SentryContextProvider|onesignal.notification(DismissReceiver|OpenedReceiver(.*)?)|onesignal(.notifications.(services|receivers))?.(FCMBroadcastReceiver|HmsMessageServiceOneSignal|FCMIntentService|NotificationOpenedActivityHMS|UpgradeReceiver|BootUpReceiver)|braze.(push|ui|braze).*|appodeal.(ads|consent).*|net.pubnative.*|tech.crackle.cracklertbsdk.vast.*|tech.crackle.core_sdk.ads.*|.*appnext\\.core.*|jio.jioads.*|alibaba.analytics.*|xiaomi.push.service.receivers.(NetworkStatusReceiver|PingReceiver)|sina.weibo.sdk.(share.WbShareTransActivity|web.WeiboSdkWebActivity)|taobao.(((agoo|accs).(ChannelService.*|AgooCommondReceiver|data.MsgDistributeService|internal.AccsJobService|TaobaoMessageIntentReceiverService))|(highway.receiver.SendEventReceiver|process.interaction.service.*))|taobao.accs.(ServiceReceiver|EventReceiver)|taobao.android.jarviswe.receiver.*|flatads.sdk.*|com.leanplum.*)\"[^>]*>(\\s+\\<(intent-filter|meta-data|action|data|category|property)\\>?[^>]*>)+(\\s+\\<\\/intent-filter\\>\\s+)?(\\<(intent-filter|meta-data|action|data|category)[^>]*>)?(\\s+)?(\\<\\/(reciever|service|provider)\\>)?\\<\\/(activity(-alias)?|receiver|service|provider)\\>)|(\\<(meta-data|uses-library)\\s+android:name=\"(com.)?(((google|firebase)_(performance|analytics|crashlytics)_(default_allow_(analytics_storage|ad_(personalization_signals|storage|user_data)?)|((adid_|ssaid_)?collection_|automatic_screen_reporting_|deferred_deep_link_)(enabled|deactivated)))|(in_app_messaging_auto_collection_enabled|firebase_inapp_messaging_auto_data_collection_enabled|firebase_crash_collection_enabled)|app_data_collection_default_enabled|unity3d.services.core.configuration.AdsSdkInitializer|google.android.gms.ads.*|android.ext.adservices|io.sentry.(auto-init|release|ndk.scope.*|proguard.*|traces.*|attach.*)|contentsquare.android.*|bugsnag.android.*|yandex.mobile.ads.*|bytedance.sdk.pangle.*|bytedance.(sdk|applog).*|google.android.play.billingclient.*|clevertap.*|(.*)?amazon.client.metrics.api(.*)?|facebook.sdk.(.*LogAppEvent.*|Advertiser.*|.*LogEnabled)|firebase_performance_logcat_enabled|delivery_metrics_exported_to_big_query_enabled|BaiduMobAd.*|sensorsdata.analytics.*|moloco.sdk.*|huawei.hms.(client.service.*|min_api_level.*)|io.sentry.gradle-plugin-integrations|onesignal.(BadgeCount|Notification.*)|mobilefuse.sdk.disable_auto_init|io.branch.sdk.(BranchKey|TestMode).*|appsflyer.*)\"[^>]*>)|(\\<intent\\>\\s*\\<(package|action)\\sandroid:name=\"(com.)?(google.android.apps.play.billing.*|android.vending.billing.*|applovin.*|appsflyer.*|com.singular.preinstall.*|huawei.hms.core(.*)?)\\s*\\<\\/intent\\>)|(\\<package\\sandroid:name=\"(com.)?(appnext.core|pubmatic.openwrapapp|huawei.(hms|hff|hwid.*))\" \\/\\>))",
+          "replace": "<!-- -->",
+          "variant": "old"
+        },
+        {
+          "search": "\\<(activity|provider|service|receiver|property|uses-permission)[^>]*\\s+android:name=\"(com.)?((BIND_GET_INSTALL_REFERRER_SERVICE|android.billingclient.api.ProxyBillingActivity(V2)?|android.permission.(AD_ID|AD_SERVICES_CONFIG|ACCESS_ADSERVICES_(AD_ID|ATTRIBUTION|TOPICS))|google.android.(gms.oss.licenses.(OssLicensesMenuActivity|OssLicensesActivity)|ads.mediationtestsuite.activities.(HomeActivity|NetworkDetailActivity|ConfigurationItemDetailActivity|ConfigurationItemsSearchActivity)|gms.permission.AD_ID|gms.ads.(AdActivity|OutOfContextTestingActivity|NotificationHandlerActivity)|finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE|tv.ads.controls.FallbackImageActivity)|amazon.device.ads.*|facebook.ads.*|amazon.aps.ads.*|applovin.adview.(AppLovinInterstitialActivity|AppLovinFullscreenThemedActivity)|huawei.appmarket.service.commondata.permission.GET_COMMON_DATA|inmobi.(cmp|choice|signals|commons|ads|androidsdk|rendering).*|unity3d.(services.)?ads.(adunit|adplayer).(AdUnitActivity|FullScreenWebViewDisplay|AdUnitTransparentActivity|AdUnitTransparentSoftwareActivity|AdUnitSoftwareActivity)|vungle.ads.internal.*|io.bidmachine.*|ironsource.(sdk.)?(controller.)?(OpenUrlActivity|InterstitialActivity|mediationsdk.testSuite.TestSuiteActivity|controller.ControllerActivity)|pubmatic.((sdk.)?(common.browser.POBInternalBrowserActivity|webrendering.mraid.POBVideoPlayerActivity|webrendering.ui.POBFullScreenActivity))|fyber.ads.ofw.OfferWallActivity|fyber.inneractive.sdk.activities.(InneractiveInternalBrowserActivity|InneractiveFullscreenAdActivity|InneractiveRichMediaVideoPlayerActivityCore|InternalStoreWebpageActivity|FyberReportAdActivity)|mbridge.msdk.(newreward.player.MBRewardVideoActivity|interstitial.view.MBInterstitialActivity|out.LoadingActivity|activity.MBCommonActivity|reward.player.MBRewardVideoActivity)|adcolony.sdk.(AdColonyAdViewActivity|AdColonyInterstitialActivity)|tapjoy.(TJWebViewActivity|TJContentActivity|TJAdUnitActivity)|smaato.sdk.*|bytedance.(sdk|applog).*|startapp.sdk.ads(base.consent.ConsentActivity|.(interstitials.OverlayActivity|list3d.List3DActivity))|current.android.feature.ads.report.AdStackReportActivity|my.target.common.MyTargetActivity|kidoz.sdk.api.ui_views.interstitial.KidozAdActivity|chartboost.sdk.(view.)?(CBImpressionActivity|internal.clickthrough.EmbeddedBrowserActivity)|tv.superawesome.sdk.publisher.(SAInterstitialAd|SAVideoActivity|managed.SAManagedAdActivity)|ogury.cm.ConsentActivity|ogury.ad.interstitial.ui.Interstitial(Activity|Android8TransparentActivity|Android8RotableActivity)?|yandex.mobile.ads.*|yandex.metrica.*|braintreepayments.api.(threedsecure.ThreeDSecureWebViewActivity|GooglePaymentActivity|AndroidPayActivity|BraintreeBrowserSwitchActivity)|sns.payments.(offers.push.PaymentOfferPushActivity|google.recharge.GooglePurchaseCurrencyActivity)|mopub.*|criteo.publisher.*|io.adjoe.sdk.AdjoeActivity|mobilefuse.sdk.*|rendering.splashad.MobileFuseSplashAdActivity|wortise.ads.(appopen.AppOpenActivity|interstitial.InterstitialActivity)|facebook.ads.AudienceNetworkContentProvider|google.android.gms.measurement.AppMeasurement(Receiver|Service|JobService)|google.android.gms.(analytic.*|ads.*|TagManager(.*)?)|android.adservices.AD_SERVICES_CONFIG|loopme.views.activity.(BaseActivity|MraidVideoActivity)|io.didomi.sdk.(notice.ctv.TVNoticeDialogActivity|preferences.ctv.TVPreferencesDialogActivity)|adadapted.android.sdk.core.view.AaWebViewPopupActivity|applovin.sdk.AppLovinInitProvider|ironsource.lifecycle.*|PreloadInfoContentProvider)|yandex.mobile.ads.*|explorestack.iab.(mraid.Mraid(DialogActivity|Activity)|vast.activity.VastActivity)|cn.thinkingdata.analytics.utils.broadcast.TDReceiver|org.acra.(sender.JobSenderService|sender.LegacySenderService|attachment.AcraContentProvider|receiver.*)|io.sentry.android.core.(SentryInitProvider|SentryPerformanceProvider)|io.sentry.kotlin.multiplatform.SentryContextProvider|io.invertase.firebase.(crashlytics|messaging|app).ReactNativeFirebase.*|adjust.sdk.SystemLifecycleContentProvider|appnext.ads.*|my.target.common.MyTargetContentProvider|appnext.banners.BannerActivity|appnext.core.result.*|.*appnext\\.(com|core).*|sg.bigo.ads.*|helpshift.(activities|unityproxy).*|anzu.sdk.*|huawei.(agconnect|hms).*|huawei.openalliance.ad.*|my.tracker.campaign.Campaign.*|vk.api.sdk.*|hyprmx.android.sdk.*|google.ads.*|clevertap.android.*|appsee.AppseeBackgroundUploader|bugsnag.android.internal.*|com.taboola.android.*|tappx.sdk.android.*|gomfactory.adpie.sdk.*|igaworks.ssp.part.*|kakao.adfit.*|mobon.sdk.*|.*admixer.*|coupang.ads.*|vungle.(warren|ads).*|net.pubnative.*|tech.crackle.cracklertbsdk.vast.*|tech.crackle.core_sdk.ads.*|applovin.*|microsoft.appcenter.loader.AppCenterLoader|google.android.datatransport.*|contentsquare.android.*|startapp.sdk.*|co.notix.interstitial.InterstitialActivity|io.presage.*|gameanalytics.*|five_corp.ad.*|smartadserver.android.library.*|admost.sdk.*|net.nend.android.internal.ui.activities.*|mngads.(sdk|service).*|yoc.visx.sdk.*|tv.teads.sdk.*|appnexus.opensdk.*|org.prebid.mobile.*|moengage.*|adswizz.interactivead.*|io.appmetrica.analytics.*|onesignal.notification(DismissReceiver|OpenedReceiver(.*)?)|onesignal.((notifications|core).(receivers|services|activities).)?(FCMBroadcastReceiver|FCMIntentService|NotificationDismissReceiver|NotificationOpenedActivity(.*)?)|feedad.*|rtb.sdk.*|org.altbeacon.*|com.adxcorp.ads.*|.*amazonaws.*|(.*)?amazon.*metrics(.*)?|miui.systemAdSolution.*|sina.weibo.sdk.component.WeiboSdkBrowser|tradplus.ads.*|anythink.(core|basead|expressad).*|benchmark.*|heytap.msp.push.service.(.*data.*)|wandoujia.zendesk.*|com.appbrain.AppBrain.*|cleveradssolutions.internal.*|com.instabug.*|moloco.sdk.*|tp.adx.sdk.*|tradplus.crosspro.*|uxcam.service.HttpPostService|braze.(push|ui|braze).*|appodeal.(ads|consent).*|tutelatechnologies.sdk.framework.TutelaSDKService|mbridge.msdk.*|jio.jioads.*|alibaba.analytics.*|xiaomi.mipush.sdk.(PushMessageHandler|MessageHandleService)|xiaomi.push.service.(XMPushService|XMJobService)|sina.weibo.sdk.(share.WbShareTransActivity|web.WeiboSdkWebActivity)|taobao.((agoo|accs).(ChannelService.*|AgooCommondReceiver|data.MsgDistributeService|internal.AccsJobService|TaobaoMessageIntentReceiverService)|highway.receiver.SendEventReceiver|process.interaction.service.*)|flatads.sdk.*|com.leanplum.*)\"[^>]*>",
+          "replace": "<!-- -->",
+          "variant": "old"
+        }
+      ],
+      "group": "Analytics & utilities"
+    },
+    {
+      "id": "billing",
+      "label": "BILLING REMOVAL PATCH",
+      "rules": [
+        {
+          "search": "android:name=\"com.(android.vending.BILLING|samsung.android.iap.permission.BILLING|android.billingclient.api.ProxyBillingActivity(V2)?)\"",
+          "replace": "android:name=\"U Can't See Me\"",
+          "variant": "new"
+        },
+        {
+          "search": "\"com.android.vending.billing.*\"",
+          "replace": "\"U Can't See Me\"",
+          "variant": "new"
+        }
+      ],
+      "group": "Analytics & utilities"
+    },
+    {
+      "id": "bypass-license",
+      "label": "BYPASS LICENSE VERIFICATION",
+      "rules": [
+        {
+          "search": "(invoke-interface \\{[pv]\\d{1,2}\\}, Lcom/google/android/vending/licensing/Policy;->allowAccess\\(\\)Z\\n\\n(\\s{4}\\.line \\d+\\n)?\\s{4})move-result ([pv]\\d{1,2})",
+          "replace": "$1const/4 $3, 0x1",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "disable-emulator",
+      "label": "DISABLE EMULATOR CHECK PATCH",
+      "rules": [
+        {
+          "search": "sget-object ([pv]\\d+), Landroid/os/Build;->MODEL:Ljava/lang/String;",
+          "replace": "const-string $1, \"Mi 11x\"",
+          "variant": "new"
+        },
+        {
+          "search": "sget-object ([pv]\\d+), Landroid/os/Build;->BRAND:Ljava/lang/String;",
+          "replace": "const-string $1, \"xiaomi\"",
+          "variant": "new"
+        },
+        {
+          "search": "sget-object ([pv]\\d+), Landroid/os/Build;->DEVICE:Ljava/lang/String;",
+          "replace": "const-string $1, \"Mi 11x\"",
+          "variant": "new"
+        },
+        {
+          "search": "sget-object ([pv]\\d+), Landroid/os/Build;->BOARD:Ljava/lang/String;",
+          "replace": "Patch to disable Emulator Check",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "no-logs",
+      "label": "NO LOGS PATCH",
+      "rules": [
+        {
+          "search": "invoke-static \\{.*\\}, Landroid\\/util\\/Log;->.*(?:Ljava\\/lang\\/String;\\)I|\\(Ljava\\/lang\\/String;I\\)Z)\\s+move-result (.*)",
+          "replace": "const $1, 0x0\\n#",
+          "variant": "new"
+        },
+        {
+          "search": "(const-string.*\")\\s*invoke-static \\{.*\\}, Landroid(?:.*)util\\/Log;->.*\\(Ljava\\/lang\\/String;Ljava\\/lang\\/(String|Throwable);\\)I",
+          "replace": "$1\\n#",
+          "variant": "new"
+        }
+      ],
+      "group": "Analytics & utilities"
+    },
+    {
+      "id": "no-google-services",
+      "label": "NO GOOGLE SERVICES PATCH",
+      "rules": [
+        {
+          "search": "(invoke-(?:(?:virtual)|(?:static)|(?:super)) (?:\\{.*\\}), Lcom\\/google\\/android\\/gms\\/common\\/(?:GoogleApiAvailability|GooglePlayServicesUtil|GoogleApiAvailabilityLight);->(?:.*)\\(Landroid\\/content\\/Context;I?\\)I\\s+)(move-result (.*))",
+          "replace": "$1# $2\\n\\tconst/4 $3, 0x0",
+          "variant": "new"
+        }
+      ],
+      "group": "Analytics & utilities"
+    },
+    {
+      "id": "package-installer-fix",
+      "label": "PACKAGE INSTALLER FIX PATCH",
+      "rules": [
+        {
+          "search": "(invoke-virtual\\s\\{[pv]\\d+(?:,\\s[pv]\\d+)?\\},\\sLandroid\\/content\\/pm\\/(?:InstallSourceInfo|PackageManager);->getInstall(?:er|ing)PackageName\\((?:Ljava\\/lang\\/String;)?\\)Ljava\\/lang\\/String;\\n(?:\\s*(?:[.#][^\\n]*)?\\n)*\\s*move-result-object\\s([pv]\\d+))(?:\\n\\n\\s*const-string\\s\\2,\\s\".*\")?",
+          "replace": "$1\\n\\n\\tconst-string $2, \"com.android.vending\"",
+          "variant": "new"
+        }
+      ],
+      "group": "Analytics & utilities"
+    },
+    {
+      "id": "piracy-checker",
+      "label": "PIRACY CHECKER BYPASS PATCH",
+      "rules": [
+        {
+          "search": "((invoke-(direct|virtual) \\{.*\\}|new-instance.*), Lcom/github/javiersantos/piracychecker.*|invoke-(virtual|static) .+\\}, Lcom/github/javiersantos/piracychecker.+\\n*\\s*move-result-object (.*))",
+          "replace": "#",
+          "variant": "new"
+        },
+        {
+          "search": "invoke-(virtual|static) .+\\}, Lcom/github/javiersantos/piracychecker.+Ljava/lang/String;\\n\\n    move-result-object ([pv]\\d+)",
+          "replace": "const-string $2, \"patched\"",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "play-store-redirect",
+      "label": "PLAY STORE REDIRECTION BYPASS",
+      "rules": [
+        {
+          "search": "\\.method (?:private|public|protected)?\\s+(connectToLicensingService)(\\(.*?\\))\\s*V[\\s\\S]*?\\.end\\s+method",
+          "replace": ".method private $1$2V\\n    .registers 2\\n\\n    return-void\\n.end method",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "root-detection",
+      "label": "ROOT DETECTION REMOVAL PATCH",
+      "rules": [
+        {
+          "search": "const-string (.*), \"(SU|su|\\/.*su)\"",
+          "replace": "const-string $1, \"/no_su\"",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "sniff-detection",
+      "label": "SNIFF DETECTION PATCH",
+      "rules": [
+        {
+          "search": "const-string (.*), \"(com.)?(guoshi.httpcanary(.premium)?|app.greyshirts.sslcapture|minhui.networkcapture.pro|minhui.networkcapture|egorovandreyrm.pcapremote|packagesniffer.frtparlak|jp.co.taosoftware.android.packetcapture|emanuelef.remote_capture|minhui.wifianalyzer|evbadroid.proxymon|com.evbadroid.wicapdemo|com.evbadroid.wicap|com.luckypatchers.luckypatcherinstaller|ru.UbLBBRLf.jSziIaUjL)\"",
+          "replace": "const-string $1, \"patched\"",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "unlimited-trial",
+      "label": "UNLIMITED TRIAL PATCH",
+      "rules": [
+        {
+          "search": "invoke-static \\{\\}, Ljava/lang/System;->currentTimeMillis\\(\\)J\\s+move-result-wide (.*)",
+          "replace": "const-wide $1, 0x69C835468E0L",
+          "variant": "new"
+        },
+        {
+          "search": "invoke-static \\{\\}, Ljava/lang/System;->nanoTime\\(\\)J\\s+move-result-wide (.*)",
+          "replace": "const-wide $1, 0x69C835468E0L",
+          "variant": "new"
+        }
+      ],
+      "group": "Analytics & utilities"
+    },
+    {
+      "id": "vpn-detection",
+      "label": "VPN DETECTION REMOVAL PATCH",
+      "rules": [
+        {
+          "search": "(const\\/4\\s([pv]\\d+),\\s0x4(?:(?!\\.end\\smethod)[\\s\\S])*?invoke-virtual\\s\\{[pv]\\d+,\\s\\2\\},\\sLandroid\\/net\\/NetworkCapabilities;->hasTransport\\(I\\)Z\\n(?:\\s*(?:[.#][^\\n]*)?\\n)*\\s{4}move-result\\s([pv]\\d+))(?:\\n\\n\\s*const\\/4\\s\\3,\\s0x0)?",
+          "replace": "$1\\n\\n\\tconst/4 $3, 0x0",
+          "variant": "new"
+        }
+      ],
+      "group": "Protection removal"
+    },
+    {
+      "id": "unlock-v1",
+      "label": "PATCH V1",
+      "rules": [
+        {
+          "search": "([ias]get-boolean ([pv]\\d+).*;->.*(Premium.*|RemoveAds.*|Pro|Vip.*|Paid.*|Purchased.*|Subscri.*|gold.*|Gold.*|subscri.*|paid.*|purchase.*|premium.*|vip.*|proVersion.*|ProVersion.*):Z)",
+          "replace": "$1\\n\\n   \\tconst/4  $2, 0x1",
+          "variant": "new"
+        }
+      ],
+      "group": "Unlock patches"
+    },
+    {
+      "id": "internet",
+      "label": "INTERNET",
+      "rules": [
+        {
+          "search": "const-string (.*), \"android\\.permission\\.INTERNET\"",
+          "replace": "#",
+          "variant": "new"
+        },
+        {
+          "search": "<uses-permission android:name=\"android\\.permission\\.INTERNET\" />",
+          "replace": "<!-- -->",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "location",
+      "label": "LOCATION",
+      "rules": [
+        {
+          "search": "const-string (.*), \"android\\.permission\\.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)\"",
+          "replace": "#",
+          "variant": "new"
+        },
+        {
+          "search": "<uses-permission android:name=\"android\\.permission\\.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)\" />",
+          "replace": "<!-- -->",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "black-screen",
+      "label": "BLACK SCREEN REMOVAL PATCH",
+      "rules": [
+        {
+          "search": "(?:const/4\\s([pv]\\d+),\\s0x0\\n\\n\\s*)?(invoke-virtual\\s\\{(?:[pv]\\d{1,2}),\\s(\\1|(?:[pv]\\d+))\\},\\sLandroid\\/view\\/SurfaceView;->setSecure\\(Z\\)V)",
+          "replace": "const/4 $3, 0x0\\n\\n\\t$2",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "dialogs",
+      "label": "CUSTOM DIALOGS",
+      "rules": [
+        {
+          "search": "invoke-virtual \\{.*\\}, Landroid/app/Dialog;->show\\(\\)V",
+          "replace": "#$0",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "toasts",
+      "label": "CUSTOM TOASTS",
+      "rules": [
+        {
+          "search": "invoke-virtual \\{.*\\}, Landroid/widget/Toast;->show\\(\\)V",
+          "replace": "#$0",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "lazy-dialog-toast",
+      "label": "LAZY DIALOG AND TOAST PATCH",
+      "rules": [
+        {
+          "search": "invoke-virtual \\{.*\\}, (Landroid/app/Dialog;|Landroid/widget/Toast;)->show\\(\\)V",
+          "replace": "#$0",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "unlock-v2",
+      "label": "LAZY UNLOCK PATCH V2",
+      "rules": [
+        {
+          "search": "(\\s{4}const-string [vp]\\d+, \\\"(get|has|is)?[_\\s-]?(pro|vip|premium|owned|purchased?|paid|ia[pb]|subs|subscribed|full|noads?|donated|unlocked|adfree|sku|onetime|lifetime|plus)[\\s_-]?(version|member|unlocked|subs|user)?\\\"(\\n\\n\\s{4}const\\/4 [vp]\\d+, 0x[01])?\\n\\n\\s{4}invoke.*;->getBoolean.*\\)Z\\n\\n\\s{4})move-result ([vp]\\d+)",
+          "replace": "$1const/4 $6, 0x1",
+          "variant": "new"
+        },
+        {
+          "search": "[ias]get-boolean ([vp]\\d+).*;->(has|is|get)?(paid|pro|vip|premium|purchased|gold|subs|subscription|subscribed|owned)(user|version|member|status)?:Z",
+          "replace": "const/4 $1, 0x1",
+          "variant": "new"
+        },
+        {
+          "search": "\\.method (.+) ((has|is|get_?(is)?)(pro|vip|premium|owned|purchased?|paid|ia[pb]|subs|subscribed|noads|donated|unlocked|adfree|sku|onetime|lifetime|plus|PurchaseFlag)|allowEmojisForNonPremium|isAdsDisabled|isPremiumUser)\\((.*)\\)Z\\n\\s{4}\\.registers (\\d+)\\n[\\s\\S]+?\\.end method",
+          "replace": ".method $1 $2($6)Z\\n    .registers $7\\n\\n\\tconst/4 v0, 0x1\\n\\n\\treturn v0\\n.end method",
+          "variant": "new"
+        }
+      ],
+      "group": "Unlock patches"
+    },
+    {
+      "id": "unlock-v3",
+      "label": "LAZY UNLOCK PATCH V3",
+      "rules": [
+        {
+          "search": "([ias]get-boolean ([pv]\\d+).*;->.*(Premium.*|RemoveAds.*|Pro|Vip.*|Paid.*|Purchased.*|Subscri.*|gold.*|Gold.*|subscri.*|paid.*|purchase.*|premium.*|vip.*|proVersion.*|ProVersion.*|isactive|is_active|isuser|is_user|ismember|is_member|ispremiumuser|is_premium_user|isvipmember|is_vip_member|hasaccess|has_access|isvalid|is_valid|purchased|purchase_done|premiumaccess|premium_access|isregistered|is_registered|renewsubscription|renew_subscription|member_since|subscribed|subscription_status|haspremium|has_premium|isactivated|is_activated|iseligible|is_eligible|unlockpremium|unlock_premium|isunlocked|is_unlocked|ispaid|is_paid|adfree|ad_free|isadfree|is_ad_free|isgift|is_gift|giftuser|gift_user|isgifted|is_gifted|hasgift|has_gift|premiumuser|premium_user|ispremium|is_premium|isvip|is_vip|ispro|is_pro|isactiveuser|is_active_user|ismemberuser|is_member_user|isloyal|is_loyal|loyaltystatus|loyalty_status|isloyaluser|is_loyal_user|hasloyalty|has_loyalty|loyaltypoints|loyalty_points|haspoints|has_points|pointbalance|point_balance|bonususer|bonus_user|isbonus|is_bonus|bonusactive|bonus_active|isbonususer|is_bonus_user|hasbonus|has_bonus|istrial|is_trial|trialuser|trial_user|istrialuser|is_trial_user|trialexpired|trial_expired|isexpired|is_expired|isrenewed|is_renewed|renewactive|renew_active|hasrenewed|has_renewed|ispremiumaccess|is_premium_access|premiumstatus|premium_status|ispremiumuseractive|is_premium_user_active|active_subscription|active_subscription_user|isactivepremium|is_active_premium|vipuser|vip_user|isprouser|ispro_user|alreadyvip|already_vip|ispurchased|is_purchased|unlocked|adremoved|ad_removed|gopremium|go_premium|removed_ads|is_subscribed|subscribe_pro|subscriberpro|active_pack_title|subscription_active|subscription_ended|is_subscriber|subscriber_status|premium_tier|vip_access|is_premium_member|is_vip_access|premium_validity|account_upgraded|premium_enabled|premium_renewed|exclusive_access|elite_member|is_elite|elite_access|unlock_vip|has_vip_access|vip_member_status|is_exclusive|exclusive_status|subscription_plan|plan_upgraded|plan_status|plan_expired|plan_active|premium_benefits|membership_active|membership_validity|membership_expired|membership_status|is_gold_member|is_platinum_member|gold_access|platinum_access|is_diamond_member|diamond_access|reward_points|rewards_active|premium_rewards|is_rewards_user|unlocked_rewards|premium_subscription|auto_renew|is_auto_renewal|renewal_status|trial_active|trial_remaining|free_trial_status|vip_subscription|loyalty_active|loyalty_earned|user_subscription|is_upgraded|upgraded_account|payment_verified|premium_approved|is_paid_member|has_paid_access|is_special_member|is_pro_user|is_prime_member|prime_access|is_premium_active|premium_active_status|full_access|premium_granted|pro_features|premium_features|account_status|vip_granted|member_benefits|is_premium_granted|special_access|special_member|unlock_special|unlock_exclusive|has_special_access|priority_support|vip_support|priority_access|exclusive_member|exclusive_tier|early_access|early_unlock|pre_release_access|pro_member|unlock_pro|is_unlimited|active_premium_user|premium_subscription_status|premium_member_access|is_exclusive_premium|premium_valid_until|subscription_expiry|premium_subscription_active|premium_expired|is_active_subscription|premium_activation_status|account_premium_status|is_lifetime_member|lifetime_premium|has_lifetime_access|lifetime_subscription|subscription_duration|premium_activation_code|activate_premium|is_vip_subscription|vip_subscription_status|is_pro_subscription|pro_subscription_status|vip_expiry|premium_renewal_date|is_granted_premium|premium_access_code|pro_expiry_status|active_pro_user|has_active_subscription|vip_user_active|exclusive_user_access|is_early_adopter|early_adopter_access|is_beta_member|beta_access_granted|beta_user_status|beta_subscription|is_premium_plus|premium_plus_access|subscription_upgrade|subscription_downgrade|is_family_plan|family_plan_status|has_family_access|premium_family_plan|is_student_plan|student_plan_status|student_discount_applied|is_discounted_subscription|discounted_premium|corporate_subscription|corporate_premium_access|enterprise_plan|enterprise_premium|enterprise_access|vip_premium_member|has_exclusive_membership|exclusive_member_benefits|subscription_features|vip_rewards|membership_rewards|earned_rewards|referral_bonus|referral_rewards|loyalty_tier|loyalty_status_updated|is_platinum_tier|is_gold_tier|is_silver_tier|premium_discount|vip_early_access|premium_loyalty_points|rewards_balance|is_premium_plus_member|premium_special_offer|special_offer_applied|seasonal_premium_offer|event_special_access|festival_premium_sale|pro_bundle_offer|pro_plan_upgrade|is_pro_plus|pro_plus_access|business_subscription|enterprise_user_status|is_whitelisted_premium|whitelist_access_granted|whitelist_vip_user|invite_only_premium|exclusive_invitation|special_member_invite|founders_edition_member|is_founder_member|founders_premium_access|is_sponsor_member|sponsor_premium_access|ambassador_program_member|ambassador_access|elite_club_member|elite_premium_tier):Z)",
+          "replace": "$1\\n\\n   \\tconst/4  $2, 0x1",
+          "variant": "new"
+        },
+        {
+          "search": "(\\s{4}const-string [vp]\\d+, \\\"(get|has|is|check|verify|enable|set)?[_\\s-]?(isactive|is_active|isuser|is_user|ismember|is_member|ispremiumuser|is_premium_user|isvipmember|is_vip_member|hasaccess|has_access|isvalid|is_valid|purchased|purchase_done|premiumaccess|premium_access|isregistered|is_registered|renewsubscription|renew_subscription|member_since|subscribed|subscription_status|haspremium|has_premium|isactivated|is_activated|iseligible|is_eligible|unlockpremium|unlock_premium|isunlocked|is_unlocked|ispaid|is_paid|adfree|ad_free|isadfree|is_ad_free|isgift|is_gift|giftuser|gift_user|isgifted|is_gifted|hasgift|has_gift|premiumuser|premium_user|ispremium|is_premium|isvip|is_vip|ispro|is_pro|isactiveuser|is_active_user|ismemberuser|is_member_user|isloyal|is_loyal|loyaltystatus|loyalty_status|isloyaluser|is_loyal_user|hasloyalty|has_loyalty|loyaltypoints|loyalty_points|haspoints|has_points|pointbalance|point_balance|bonususer|bonus_user|isbonus|is_bonus|bonusactive|bonus_active|isbonususer|is_bonus_user|hasbonus|has_bonus|istrial|is_trial|trialuser|trial_user|istrialuser|is_trial_user|trialexpired|trial_expired|isexpired|is_expired|isrenewed|is_renewed|renewactive|renew_active|hasrenewed|has_renewed|ispremiumaccess|is_premium_access|premiumstatus|premium_status|ispremiumuseractive|is_premium_user_active|active_subscription|active_subscription_user|isactivepremium|is_active_premium|vipuser|vip_user|isprouser|ispro_user|alreadyvip|already_vip|ispurchased|is_purchased|unlocked|adremoved|ad_removed|gopremium|go_premium|removed_ads|is_subscribed|subscribe_pro|subscriberpro|active_pack_title|subscription_active|subscription_ended|is_subscriber|subscriber_status|premium_tier|vip_access|is_premium_member|is_vip_access|premium_validity|account_upgraded|premium_enabled|premium_renewed|exclusive_access|elite_member|is_elite|elite_access|unlock_vip|has_vip_access|vip_member_status|is_exclusive|exclusive_status|subscription_plan|plan_upgraded|plan_status|plan_expired|plan_active|premium_benefits|membership_active|membership_validity|membership_expired|membership_status|is_gold_member|is_platinum_member|gold_access|platinum_access|is_diamond_member|diamond_access|reward_points|rewards_active|premium_rewards|is_rewards_user|unlocked_rewards|premium_subscription|auto_renew|is_auto_renewal|renewal_status|trial_active|trial_remaining|free_trial_status|vip_subscription|loyalty_active|loyalty_earned|user_subscription|is_upgraded|upgraded_account|payment_verified|premium_approved|is_paid_member|has_paid_access|is_special_member|is_pro_user|is_prime_member|prime_access|is_premium_active|premium_active_status|full_access|premium_granted|pro_features|premium_features|account_status|vip_granted|member_benefits|is_premium_granted|special_access|special_member|unlock_special|unlock_exclusive|has_special_access|priority_support|vip_support|priority_access|exclusive_member|exclusive_tier|early_access|early_unlock|pre_release_access|pro_member|unlock_pro|is_unlimited|active_premium_user|premium_subscription_status|premium_member_access|is_exclusive_premium|premium_valid_until|subscription_expiry|premium_subscription_active|premium_expired|is_active_subscription|premium_activation_status|account_premium_status|is_lifetime_member|lifetime_premium|has_lifetime_access|lifetime_subscription|subscription_duration|premium_activation_code|activate_premium|is_vip_subscription|vip_subscription_status|is_pro_subscription|pro_subscription_status|vip_expiry|premium_renewal_date|is_granted_premium|premium_access_code|pro_expiry_status|active_pro_user|has_active_subscription|vip_user_active|exclusive_user_access|is_early_adopter|early_adopter_access|is_beta_member|beta_access_granted|beta_user_status|beta_subscription|is_premium_plus|premium_plus_access|subscription_upgrade|subscription_downgrade|is_family_plan|family_plan_status|has_family_access|premium_family_plan|is_student_plan|student_plan_status|student_discount_applied|is_discounted_subscription|discounted_premium|corporate_subscription|corporate_premium_access|enterprise_plan|enterprise_premium|enterprise_access|vip_premium_member|has_exclusive_membership|exclusive_member_benefits|subscription_features|vip_rewards|membership_rewards|earned_rewards|referral_bonus|referral_rewards|loyalty_tier|loyalty_status_updated|is_platinum_tier|is_gold_tier|is_silver_tier|premium_discount|vip_early_access|premium_loyalty_points|rewards_balance|is_premium_plus_member|premium_special_offer|special_offer_applied|seasonal_premium_offer|event_special_access|festival_premium_sale|pro_bundle_offer|pro_plan_upgrade|is_pro_plus|pro_plus_access|business_subscription|enterprise_user_status|is_whitelisted_premium|whitelist_access_granted|whitelist_vip_user|invite_only_premium|exclusive_invitation|special_member_invite|founders_edition_member|is_founder_member|founders_premium_access|is_sponsor_member|sponsor_premium_access|ambassador_program_member|ambassador_access|elite_club_member|elite_premium_tier)[\\s_-]?(version|member|unlocked|subs|user|status|access|feature|account|subscription|plan|tier|level|mode|state|package|bundle|service|benefits|privileges|rights|period|duration|validity|activation|verification|authentication|authorization|membership|premium|vip|pro)?\\\"(\\n\\n\\s{4}const\\/4 [vp]\\d+, 0x[01])?\\n\\n\\s{4}invoke.*;->getBoolean.*\\)Z\\n\\n\\s{4})move-result ([vp]\\d+)",
+          "replace": "$1const/4 $6, 0x1",
+          "variant": "new"
+        },
+        {
+          "search": "[ias]get-boolean ([vp]\\d+).*;->(has|is|get|check|verify|enable|set)?(isactive|is_active|isuser|is_user|ismember|is_member|ispremiumuser|is_premium_user|isvipmember|is_vip_member|hasaccess|has_access|isvalid|is_valid|purchased|purchase_done|premiumaccess|premium_access|isregistered|is_registered|renewsubscription|renew_subscription|member_since|subscribed|subscription_status|haspremium|has_premium|isactivated|is_activated|iseligible|is_eligible|unlockpremium|unlock_premium|isunlocked|is_unlocked|ispaid|is_paid|adfree|ad_free|isadfree|is_ad_free|isgift|is_gift|giftuser|gift_user|isgifted|is_gifted|hasgift|has_gift|premiumuser|premium_user|ispremium|is_premium|isvip|is_vip|ispro|is_pro|isactiveuser|is_active_user|ismemberuser|is_member_user|isloyal|is_loyal|loyaltystatus|loyalty_status|isloyaluser|is_loyal_user|hasloyalty|has_loyalty|loyaltypoints|loyalty_points|haspoints|has_points|pointbalance|point_balance|bonususer|bonus_user|isbonus|is_bonus|bonusactive|bonus_active|isbonususer|is_bonus_user|hasbonus|has_bonus|istrial|is_trial|trialuser|trial_user|istrialuser|is_trial_user|trialexpired|trial_expired|isexpired|is_expired|isrenewed|is_renewed|renewactive|renew_active|hasrenewed|has_renewed|ispremiumaccess|is_premium_access|premiumstatus|premium_status|ispremiumuseractive|is_premium_user_active|active_subscription|active_subscription_user|isactivepremium|is_active_premium|vipuser|vip_user|isprouser|ispro_user|alreadyvip|already_vip|ispurchased|is_purchased|unlocked|adremoved|ad_removed|gopremium|go_premium|removed_ads|is_subscribed|subscribe_pro|subscriberpro|active_pack_title|subscription_active|subscription_ended|is_subscriber|subscriber_status|premium_tier|vip_access|is_premium_member|is_vip_access|premium_validity|account_upgraded|premium_enabled|premium_renewed|exclusive_access|elite_member|is_elite|elite_access|unlock_vip|has_vip_access|vip_member_status|is_exclusive|exclusive_status|subscription_plan|plan_upgraded|plan_status|plan_expired|plan_active|premium_benefits|membership_active|membership_validity|membership_expired|membership_status|is_gold_member|is_platinum_member|gold_access|platinum_access|is_diamond_member|diamond_access|reward_points|rewards_active|premium_rewards|is_rewards_user|unlocked_rewards|premium_subscription|auto_renew|is_auto_renewal|renewal_status|trial_active|trial_remaining|free_trial_status|vip_subscription|loyalty_active|loyalty_earned|user_subscription|is_upgraded|upgraded_account|payment_verified|premium_approved|is_paid_member|has_paid_access|is_special_member|is_pro_user|is_prime_member|prime_access|is_premium_active|premium_active_status|full_access|premium_granted|pro_features|premium_features|account_status|vip_granted|member_benefits|is_premium_granted|special_access|special_member|unlock_special|unlock_exclusive|has_special_access|priority_support|vip_support|priority_access|exclusive_member|exclusive_tier|early_access|early_unlock|pre_release_access|pro_member|unlock_pro|is_unlimited|active_premium_user|premium_subscription_status|premium_member_access|is_exclusive_premium|premium_valid_until|subscription_expiry|premium_subscription_active|premium_expired|is_active_subscription|premium_activation_status|account_premium_status|is_lifetime_member|lifetime_premium|has_lifetime_access|lifetime_subscription|subscription_duration|premium_activation_code|activate_premium|is_vip_subscription|vip_subscription_status|is_pro_subscription|pro_subscription_status|vip_expiry|premium_renewal_date|is_granted_premium|premium_access_code|pro_expiry_status|active_pro_user|has_active_subscription|vip_user_active|exclusive_user_access|is_early_adopter|early_adopter_access|is_beta_member|beta_access_granted|beta_user_status|beta_subscription|is_premium_plus|premium_plus_access|subscription_upgrade|subscription_downgrade|is_family_plan|family_plan_status|has_family_access|premium_family_plan|is_student_plan|student_plan_status|student_discount_applied|is_discounted_subscription|discounted_premium|corporate_subscription|corporate_premium_access|enterprise_plan|enterprise_premium|enterprise_access|vip_premium_member|has_exclusive_membership|exclusive_member_benefits|subscription_features|vip_rewards|membership_rewards|earned_rewards|referral_bonus|referral_rewards|loyalty_tier|loyalty_status_updated|is_platinum_tier|is_gold_tier|is_silver_tier|premium_discount|vip_early_access|premium_loyalty_points|rewards_balance|is_premium_plus_member|premium_special_offer|special_offer_applied|seasonal_premium_offer|event_special_access|festival_premium_sale|pro_bundle_offer|pro_plan_upgrade|is_pro_plus|pro_plus_access|business_subscription|enterprise_user_status|is_whitelisted_premium|whitelist_access_granted|whitelist_vip_user|invite_only_premium|exclusive_invitation|special_member_invite|founders_edition_member|is_founder_member|founders_premium_access|is_sponsor_member|sponsor_premium_access|ambassador_program_member|ambassador_access|elite_club_member|elite_premium_tier)(user|version|member|status|access|feature|account|subscription|plan|tier|level|mode|state|package|bundle|service|benefits|privileges|rights|period|duration|validity|activation|verification|authentication|authorization|membership|premium|vip|pro)?:Z",
+          "replace": "const/4 $1, 0x1",
+          "variant": "new"
+        },
+        {
+          "search": "\\.method\\s+(.+?)\\s+((?:has|is|get|check|verify|enable|set)(?:isactive|is_active|isuser|is_user|ismember|is_member|ispremiumuser|is_premium_user|isvipmember|is_vip_member|hasaccess|has_access|isvalid|is_valid|purchased|purchase_done|premiumaccess|premium_access|isregistered|is_registered|renewsubscription|renew_subscription|member_since|subscribed|subscription_status|haspremium|has_premium|isactivated|is_activated|iseligible|is_eligible|unlockpremium|unlock_premium|isunlocked|is_unlocked|ispaid|is_paid|adfree|ad_free|isadfree|is_ad_free|isgift|is_gift|giftuser|gift_user|isgifted|is_gifted|hasgift|has_gift|premiumuser|premium_user|ispremium|is_premium|isvip|is_vip|ispro|is_pro|isactiveuser|is_active_user|ismemberuser|is_member_user|isloyal|is_loyal|loyaltystatus|loyalty_status|isloyaluser|is_loyal_user|hasloyalty|has_loyalty|loyaltypoints|loyalty_points|haspoints|has_points|pointbalance|point_balance|bonususer|bonus_user|isbonus|is_bonus|bonusactive|bonus_active|isbonususer|is_bonus_user|hasbonus|has_bonus|istrial|is_trial|trialuser|trial_user|istrialuser|is_trial_user|trialexpired|trial_expired|isexpired|is_expired|isrenewed|is_renewed|renewactive|renew_active|hasrenewed|has_renewed|ispremiumaccess|is_premium_access|premiumstatus|premium_status|ispremiumuseractive|is_premium_user_active|active_subscription|active_subscription_user|isactivepremium|is_active_premium|vipuser|vip_user|isprouser|ispro_user|alreadyvip|already_vip|ispurchased|is_purchased|unlocked|adremoved|ad_removed|gopremium|go_premium|removed_ads|is_subscribed|subscribe_pro|subscriberpro|active_pack_title|subscription_active|subscription_ended|is_subscriber|subscriber_status|premium_tier|vip_access|is_premium_member|is_vip_access|premium_validity|account_upgraded|premium_enabled|premium_renewed|exclusive_access|elite_member|is_elite|elite_access|unlock_vip|has_vip_access|vip_member_status|is_exclusive|exclusive_status|subscription_plan|plan_upgraded|plan_status|plan_expired|plan_active|premium_benefits|membership_active|membership_validity|membership_expired|membership_status|is_gold_member|is_platinum_member|gold_access|platinum_access|is_diamond_member|diamond_access|reward_points|rewards_active|premium_rewards|is_rewards_user|unlocked_rewards|premium_subscription|auto_renew|is_auto_renewal|renewal_status|trial_active|trial_remaining|free_trial_status|vip_subscription|loyalty_active|loyalty_earned|user_subscription|is_upgraded|upgraded_account|payment_verified|premium_approved|is_paid_member|has_paid_access|is_special_member|is_pro_user|is_prime_member|prime_access|is_premium_active|premium_active_status|full_access|premium_granted|pro_features|premium_features|account_status|vip_granted|member_benefits|is_premium_granted|special_access|special_member|unlock_special|unlock_exclusive|has_special_access|priority_support|vip_support|priority_access|exclusive_member|exclusive_tier|early_access|early_unlock|pre_release_access|pro_member|unlock_pro|is_unlimited|active_premium_user|premium_subscription_status|premium_member_access|is_exclusive_premium|premium_valid_until|subscription_expiry|premium_subscription_active|premium_expired|is_active_subscription|premium_activation_status|account_premium_status|is_lifetime_member|lifetime_premium|has_lifetime_access|lifetime_subscription|subscription_duration|premium_activation_code|activate_premium|is_vip_subscription|vip_subscription_status|is_pro_subscription|pro_subscription_status|vip_expiry|premium_renewal_date|is_granted_premium|premium_access_code|pro_expiry_status|active_pro_user|has_active_subscription|vip_user_active|exclusive_user_access|is_early_adopter|early_adopter_access|is_beta_member|beta_access_granted|beta_user_status|beta_subscription|is_premium_plus|premium_plus_access|subscription_upgrade|subscription_downgrade|is_family_plan|family_plan_status|has_family_access|premium_family_plan|is_student_plan|student_plan_status|student_discount_applied|is_discounted_subscription|discounted_premium|corporate_subscription|corporate_premium_access|enterprise_plan|enterprise_premium|enterprise_access|vip_premium_member|has_exclusive_membership|exclusive_member_benefits|subscription_features|vip_rewards|membership_rewards|earned_rewards|referral_bonus|referral_rewards|loyalty_tier|loyalty_status_updated|is_platinum_tier|is_gold_tier|is_silver_tier|premium_discount|vip_early_access|premium_loyalty_points|rewards_balance|is_premium_plus_member|premium_special_offer|special_offer_applied|seasonal_premium_offer|event_special_access|festival_premium_sale|pro_bundle_offer|pro_plan_upgrade|is_pro_plus|pro_plus_access|business_subscription|enterprise_user_status|is_whitelisted_premium|whitelist_access_granted|whitelist_vip_user|invite_only_premium|exclusive_invitation|special_member_invite|founders_edition_member|is_founder_member|founders_premium_access|is_sponsor_member|sponsor_premium_access|ambassador_program_member|ambassador_access|elite_club_member|elite_premium_tier))(?:user|version|member|status|access|feature|account|subscription|plan|tier|level|mode|state|package|bundle|service|benefits|privileges|rights|period|duration|validity|activation|verification|authentication|authorization|membership|premium|vip|pro)?\\((.*?)\\)Z\\s*\\n\\s*\\.registers\\s+(\\d+)[\\s\\S]*?\\.end method",
+          "replace": ".method $1 $2($3)Z\\n    .registers 1\\n\\n    const/4 v0, 0x1\\n\\n    return v0\\n.end method",
+          "variant": "new"
+        }
+      ],
+      "group": "Unlock patches"
+    },
+    {
+      "id": "screenshot-v2",
+      "label": "SCREENSHOT RESTRICTION V2",
+      "rules": [
+        {
+          "search": "invoke-virtual (\\{.*\\}), Landroid/view/Window;->setFlags\\(II\\)V",
+          "replace": "#$0",
+          "variant": "new"
+        },
+        {
+          "search": "invoke-virtual (\\{.*\\}), Landroid/view/Window;->addFlags\\(I\\)V",
+          "replace": "#$0",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "screenshot-v3",
+      "label": "SCREENSHOT RESTRICTION V3",
+      "rules": [
+        {
+          "search": "const/16 (.*), 0x2000\\s+invoke-virtual \\{(.*), (.*), (.*)\\}, Landroid/view/Window;->setFlags\\(II\\)V",
+          "replace": "const/16 $1, 0x0\\n\\n    invoke-virtual {$2, $1, $1}, Landroid/view/Window;->setFlags\\(II\\)V",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "screenshot-v4",
+      "label": "SCREENSHOT RESTRICTION V4",
+      "rules": [
+        {
+          "search": "Landroid/view/Window;->.*Flags",
+          "replace": "const/16 $1, 0x0",
+          "variant": "new"
+        }
+      ],
+      "group": "Permissions & UI"
+    },
+    {
+      "id": "pairip",
+      "label": "PAIRIP REMOVAL PATCH",
+      "rules": [
+        {
+          "search": "(# direct methods\\n.method public static )appkiller\\(\\)V([\\s\\S]*?.end method)[\\w\\W]*",
+          "replace": "$1constructor <clinit>()V$2",
+          "variant": "new"
+        },
+        {
+          "search": "sget-object.*\\s+.*const-string(?:\\/jumbo)?\\s+v1,(.*)\\s+\\.line \\d+\\s+\\.local.*\\s+invoke-static \\{v0\\}, Lmt/Objectlogger;->logstring\\(Ljava/lang/Object;\\)V",
+          "replace": "const-string v0,$1",
+          "variant": "new"
+        },
+        {
+          "search": "invoke-static \\{\\}, .*;->callobjects\\(\\)V\\n",
+          "replace": "#",
+          "variant": "new"
+        },
+        {
+          "search": "(\\.method public.*onReceive\\(Landroid/content/Context;Landroid/content/Intent;\\)V\\n    \\.registers) .[\\s\\S]*const-string/jumbo.*\\s+.[\\s\\S]*VMRunner.*\\s+.*\\s+.*\\s+(return-void)",
+          "replace": "$1 3\\n    $2",
+          "variant": "new"
+        },
+        {
+          "search": ".*pairip/(?!licensecheck).*",
+          "replace": "#",
+          "variant": "new"
+        }
+      ],
+      "note": "Basic PairIP patch only \u2014 targets older/basic PairIP signatures and will NOT remove the latest PairIP protection.",
+      "group": "Protection removal"
+    }
+  ]
+}
