@@ -589,4 +589,11 @@ def main(argv=None):
         return cli_main(["apkpatcher"] + args)
     except KeyboardInterrupt:
         print()
+        warn("Interrupted")
         return 130
+    except BrokenPipeError:
+        return 141
+    except OSError as e:
+        print()
+        warn(f"Error: {e}")
+        return 1

@@ -64,7 +64,7 @@ def press_enter(prompt="  Press Enter to return..."):
     try:
         input(paint(prompt, "grey"))
         return True
-    except EOFError:
+    except (EOFError, KeyboardInterrupt):
         return False
 
 

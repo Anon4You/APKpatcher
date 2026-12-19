@@ -128,8 +128,17 @@ def run_bg(argv):
     try:
         with open(err_path, "wb") as errf:
             proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=errf)
-            spinner(proc)
-            rc = proc.wait()
+            try:
+                spinner(proc)
+                rc = proc.wait()
+            except KeyboardInterrupt:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                raise
         try:
             size = os.path.getsize(err_path)
         except OSError:

@@ -3,6 +3,7 @@ import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 from apkpatcher import cli, core
 
@@ -71,6 +72,40 @@ class CliTests(unittest.TestCase):
 
     def test_default_out(self):
         self.assertEqual(core.default_out("/x/app.apk", "patched"), "/x/app_patched.apk")
+
+    def test_keyboard_interrupt_exits_cleanly(self):
+        out = io.StringIO()
+        with mock.patch.object(cli, "cli_main", side_effect=KeyboardInterrupt), \
+                redirect_stdout(out):
+            self.assertEqual(cli.main(["info", "x.apk"]), 130)
+        self.assertIn("Interrupted", out.getvalue())
+
+    def test_os_error_reported_without_traceback(self):
+        out = io.StringIO()
+        with mock.patch.object(cli, "cli_main", side_effect=OSError("disk full")), \
+                redirect_stdout(out):
+            self.assertEqual(cli.main(["info", "x.apk"]), 1)
+        self.assertIn("disk full", out.getvalue())
+
+    def test_run_bg_terminates_child_on_interrupt(self):
+        class FakeProc:
+            def __init__(self):
+                self.terminated = False
+            def poll(self):
+                return None
+            def terminate(self):
+                self.terminated = True
+            def wait(self, timeout=None):
+                return 0
+            def kill(self):
+                pass
+
+        proc = FakeProc()
+        with mock.patch.object(core.subprocess, "Popen", return_value=proc), \
+                mock.patch.object(core, "spinner", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                core.run_bg(["sleep", "10"])
+        self.assertTrue(proc.terminated)
 
 
 if __name__ == "__main__":
