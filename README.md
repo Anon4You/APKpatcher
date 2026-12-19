@@ -119,20 +119,20 @@ apkpatcher dpt-shell app.apk --keep-classes -o app_dpt.apk
 Run `apkpatcher` with no arguments:
 
 ```
-1) Sign APK
-2) Merge APK (APKs, APKM)
-3) Bypass Signature Checks
-4) Inject Toast Message
-5) Inject Custom Dialog
-6) Apply Patch Presets
-7) Smali → Regex converter
-8) Tools (decode, compile, protect, dex2c, dpt-shell, HBC)
-0) Exit
+1  Sign APK
+2  Merge / Convert split APK (APKS, XAPK, APKM)
+3  Bypass signature checks
+4  Inject toast message
+5  Inject custom dialog
+6  Apply patch presets
+7  Smali → Regex converter
+8  Tools (decode, compile, protect, dex2c, dpt-shell, HBC)
+0  Exit
 ```
 
 The Tools submenu holds decode, compile, resource protect, HBC disassemble/assemble, `dex2c` and DPT Shell.
 
-Each flow asks for the input, offers a default output path, and returns to the menu. Output naming follows the CLI: `<base>_patched.apk` for patches, `<base>_signed.apk` for signed builds.
+Options are asked before the APK path: patch presets are chosen first, toast/dialog content and type come before the target APK, and the input path is requested last before the default output path. Output naming follows the CLI: `<base>_patched.apk` for patches, `<base>_signed.apk` for signed builds. The menu renders with `rich` panels and `pyfiglet`, uses `rich` spinners for startup/exit and `tqdm` for patch progress.
 
 ---
 
@@ -160,7 +160,7 @@ input.apk
 
 ## Patch presets
 
-`apkpatcher patch <apk> <preset...>` decodes the APK, applies one or more regex presets to every `.smali` file and the decoded `AndroidManifest.xml`, rebuilds, and signs. Presets are stored in `patches/rules.json` and applied in the order given.
+`apkpatcher patch <apk> <preset...>` decodes the APK, applies one or more regex presets to every `.smali` file and the decoded `AndroidManifest.xml`, rebuilds, and signs. Presets are stored in `src/apkpatcher/data/rules.json` (packaged as `apkpatcher/data/rules.json`) and applied in the order given.
 
 Run `apkpatcher patches` for the live list. Preset groups include:
 
@@ -189,7 +189,7 @@ src/apkpatcher/
   patch_rules.py        regex preset engine (smali + AndroidManifest.xml)
   smali2regex.py        smali -> regex converter (v / p / both register modes)
   data/rules.json       built-in patch presets (ads, VPN, root, analytics, …)
-tests/                  stdlib unittest suite
+tests/                  unittest suite (36 tests)
 .github/workflows/      CI test matrix
 ```
 
