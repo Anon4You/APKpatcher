@@ -147,19 +147,8 @@ def menu_toast():
     if not msg:
         warn("Toast message cannot be empty")
         return False
-    in_apk = ask("2. Target APK path: ")
-    if in_apk is None:
-        return False
-    if not os.path.isfile(in_apk):
-        warn(f"File not found: {in_apk}")
-        return False
-    default = default_out(in_apk, "patched")
-    out_apk = ask(f"3. Output APK [{default}]: ")
-    if out_apk is None:
-        return False
-    out_apk = out_apk or default
     print("  1) Standard   2) Colored   3) Base64")
-    choice = ask("  Toast type [1-3]: ")
+    choice = ask("2. Toast type [1-3]: ")
     if choice is None:
         return False
     kind, color = "std", ""
@@ -170,6 +159,17 @@ def menu_toast():
         kind = "color"
     elif choice == "3":
         kind = "b64"
+    in_apk = ask("3. Target APK path: ")
+    if in_apk is None:
+        return False
+    if not os.path.isfile(in_apk):
+        warn(f"File not found: {in_apk}")
+        return False
+    default = default_out(in_apk, "patched")
+    out_apk = ask(f"4. Output APK [{default}]: ")
+    if out_apk is None:
+        return False
+    out_apk = out_apk or default
     require_tools("apkeditor")
     if not toast_pipeline(in_apk, out_apk, msg, kind, color):
         return False
@@ -178,25 +178,25 @@ def menu_toast():
 
 
 def menu_dialog():
-    in_apk = ask("1. Target APK path: ")
+    title = ask("1. Dialog title: ")
+    if title is None:
+        return False
+    msg = ask("2. Dialog message: ")
+    if msg is None:
+        return False
+    btn = ask("3. Positive button text [OK]: ")
+    btn = btn or "OK"
+    in_apk = ask("4. Target APK path: ")
     if in_apk is None:
         return False
     if not os.path.isfile(in_apk):
         warn(f"File not found: {in_apk}")
         return False
     default = default_out(in_apk, "patched")
-    out_apk = ask(f"2. Output APK [{default}]: ")
+    out_apk = ask(f"5. Output APK [{default}]: ")
     if out_apk is None:
         return False
     out_apk = out_apk or default
-    title = ask("3. Dialog title: ")
-    if title is None:
-        return False
-    msg = ask("4. Dialog message: ")
-    if msg is None:
-        return False
-    btn = ask("5. Positive button text [OK]: ")
-    btn = btn or "OK"
     require_tools("apkeditor")
     if not dialog_pipeline(in_apk, out_apk, title, msg, btn):
         return False
