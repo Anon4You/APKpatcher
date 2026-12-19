@@ -3,6 +3,7 @@ colorama>=0.4.6
 termcolor>=2.4.0
 tqdm>=4.66.0
 rich>=13.7.0
+pyfiglet>=1.0.2
 #
 # Runtime command-line tools (install separately, e.g. from the TermuxVoid repo):
 #   apkeditor, apksigner, keytool (openjdk-21), qrylz, hbctool, dex2c, dpt-shell

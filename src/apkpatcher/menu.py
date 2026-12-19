@@ -4,6 +4,7 @@ import shlex
 import sys
 import time
 
+import pyfiglet
 from colorama.ansi import clear_screen as clear_screen_seq
 from rich import box
 from rich.console import Console
@@ -27,13 +28,6 @@ TOAST_COLORS = [
     ("C0C0C0", "Silver"),
 ]
 
-BANNER = r"""   ___,  , __  ,     , __                _               
-  /   | /|/  \/|   //|/  \              | |              
- |    |  |___/ |__/  |___/ __, _|_  __  | |     _   ,_   
- |    |  |     | \   |    /  |  |  /    |/ \   |/  /  |  
-  \__/\_/|     |  \_/|    \_/|_/|_/\___/|   |_/|__/   |_/"""
-
-
 def clear_screen():
     if sys.stdout.isatty():
         sys.stdout.write(clear_screen_seq())
@@ -42,13 +36,16 @@ def clear_screen():
 
 def banner():
     console = Console()
-    title = Text()
-    title.append("APKPatcher", style="bold white")
-    title.append(f"  v{core.VERSION}", style="bold cyan")
-    title.append("\nSign, merge, patch, protect and inject Android APKs from Termux", style="grey62")
-    title.append("\nAuthor: alienkrishn", style="yellow")
-    console.print(Panel(title, border_style="cyan", box=box.ROUNDED,
-                        padding=(0, 2), expand=False))
+    art = pyfiglet.figlet_format("APKPatcher", font="slant").rstrip()
+    console.print(Text(art, style="bold cyan"))
+    info = Text()
+    info.append(f"v{core.VERSION}", style="bold white")
+    info.append("  ·  ", style="grey50")
+    info.append("Sign, merge, patch, protect and inject Android APKs from Termux", style="grey62")
+    info.append("  ·  ", style="grey50")
+    info.append("Author: alienkrishn", style="yellow")
+    console.print(Panel(info, border_style="cyan", box=box.ROUNDED,
+                        padding=(0, 1), expand=False))
     console.print()
 
 
