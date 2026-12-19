@@ -11,6 +11,12 @@ import os
 import re
 import sys
 
+import colorama
+from termcolor import colored
+from tqdm import tqdm
+
+colorama.just_fix_windows_console()
+
 
 def load_rules(path):
     try:
@@ -101,6 +107,26 @@ def find_preset(data, name):
     return None
 
 
+def resolve_selection(entries, raw):
+    """Map a number/id selection string to preset ids.
+
+    Returns (preset_ids, unknown_tokens) preserving order and de-duplicating.
+    """
+    by_id = {e['id'].lower(): e['id'] for e in entries}
+    by_num = {str(i + 1): e['id'] for i, e in enumerate(entries)}
+    chosen, bad, seen = [], [], set()
+    for token in raw.replace(',', ' ').split():
+        key = token.lower()
+        pid = by_num.get(key) or by_id.get(key)
+        if not pid:
+            bad.append(token)
+            continue
+        if pid not in seen:
+            seen.add(pid)
+            chosen.append(pid)
+    return chosen, bad
+
+
 def collect_files(decoded):
     files = []
     for top in sorted(glob.glob(os.path.join(decoded, 'smali*'))):
@@ -152,54 +178,62 @@ def apply_rules(rules_path, decoded, names):
     total_repl = 0
     total_files = 0
     write_failures = 0
+    show_bar = sys.stderr.isatty()
     for p in chosen:
         compiled = []
         for rule in p['rules']:
             try:
                 compiled.append((re.compile(rule['search']), unescape(rule['replace'])))
             except re.error as e:
-                print(f"[!] {p['id']}: invalid regex: {e}", file=sys.stderr)
+                print(f"{colored('[!]', 'red', attrs=['bold'])} {p['id']}: invalid regex: {e}", file=sys.stderr)
                 return 2
         p_repl = 0
         p_files = 0
-        for path in files:
-            try:
-                with open(path, 'rb') as f:
-                    raw = f.read()
-                text = orig = raw.decode('utf-8', 'surrogateescape')
-            except OSError:
-                continue
-            if path == os.path.join(decoded, 'AndroidManifest.xml'):
-                text = text.replace('\r\n', '\n')
-            file_repl = 0
-            for rx, template in compiled:
-                text, n = rx.subn(make_repl(template), text)
-                file_repl += n
-            p_repl += file_repl
-            if file_repl and text != orig:
-                tmp = path + '.apkpatcher.tmp'
+        bar = tqdm(
+            files, desc=f"Applying {p['id']}", unit="file", leave=False,
+            disable=not show_bar, dynamic_ncols=True, mininterval=0.1,
+        )
+        try:
+            for path in bar:
                 try:
-                    with open(tmp, 'wb') as f:
-                        f.write(text.encode('utf-8', 'surrogateescape'))
-                    os.replace(tmp, path)
-                except OSError as e:
-                    write_failures += 1
-                    try:
-                        os.unlink(tmp)
-                    except OSError:
-                        pass
-                    print(f"[!] cannot write {path}: {e}", file=sys.stderr)
+                    with open(path, 'rb') as f:
+                        raw = f.read()
+                    text = orig = raw.decode('utf-8', 'surrogateescape')
+                except OSError:
                     continue
-                p_files += 1
+                if path == os.path.join(decoded, 'AndroidManifest.xml'):
+                    text = text.replace('\r\n', '\n')
+                file_repl = 0
+                for rx, template in compiled:
+                    text, n = rx.subn(make_repl(template), text)
+                    file_repl += n
+                p_repl += file_repl
+                if file_repl and text != orig:
+                    tmp = path + '.apkpatcher.tmp'
+                    try:
+                        with open(tmp, 'wb') as f:
+                            f.write(text.encode('utf-8', 'surrogateescape'))
+                        os.replace(tmp, path)
+                    except OSError as e:
+                        write_failures += 1
+                        try:
+                            os.unlink(tmp)
+                        except OSError:
+                            pass
+                        print(f"{colored('[!]', 'red', attrs=['bold'])} cannot write {path}: {e}", file=sys.stderr)
+                        continue
+                    p_files += 1
+        finally:
+            bar.close()
         note = f"  (note: {p['note']})" if p.get('note') else ''
-        print(f"[+] {p['id']}: {p_repl} replacements in {p_files} files{note}")
+        print(f"{colored('[+]', 'green', attrs=['bold'])} {p['id']}: {p_repl} replacements in {p_files} files{note}")
         if p_repl == 0:
-            print(f"[!] {p['id']}: no matches")
+            print(f"{colored('[!]', 'red', attrs=['bold'])} {p['id']}: no matches")
         total_repl += p_repl
         total_files += p_files
-    print(f"[+] total: {total_repl} replacements across {len(files)} files")
+    print(f"{colored('[+]', 'green', attrs=['bold'])} total: {total_repl} replacements across {len(files)} files")
     if write_failures:
-        print(f"[!] {write_failures} file(s) could not be written", file=sys.stderr)
+        print(f"{colored('[!]', 'red', attrs=['bold'])} {write_failures} file(s) could not be written", file=sys.stderr)
         return 1
     return 0
 

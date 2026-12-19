@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/platform-Termux-black.svg)](https://termux.dev)
 [![Version](https://img.shields.io/badge/version-2.1.0-informational.svg)](src/apkpatcher/__init__.py)
 
-APKPatcher wraps `apkeditor`, `apksigner` and `qrylz` behind one entry point: decompile an APK, splice a toast or dialog into its launcher activity, rebuild it, neutralise its own signature check, compile selected methods to native with `dex2c`, protect DEX with `dpt-shell`, and sign the result with a local key. The tool is Python 3 standard library only.
+APKPatcher wraps `apkeditor`, `apksigner` and `qrylz` behind one entry point: decompile an APK, splice a toast or dialog into its launcher activity, rebuild it, neutralise its own signature check, compile selected methods to native with `dex2c`, protect DEX with `dpt-shell`, and sign the result with a local key. The tool is Python 3 with a rich interactive menu built on `colorama`, `termcolor`, `tqdm` and `rich`.
 
 Two ways in — an interactive menu, or scriptable subcommands:
 
@@ -36,7 +36,7 @@ pip install .
 pip install git+https://github.com/Anon4You/APKpatcher.git
 ```
 
-The package is pure Python (standard library only). Install the runtime tools separately from TermuxVoid or from each upstream project — see [Requirements](#requirements).
+The package is pure Python; its only runtime dependencies are `colorama`, `termcolor`, `tqdm` and `rich` (installed by pip). Install the runtime tools separately from TermuxVoid or from each upstream project — see [Requirements](#requirements).
 
 ---
 
@@ -178,7 +178,7 @@ Run `apkpatcher patches` for the live list. Preset groups include:
 ```
 pyproject.toml          package metadata + console script entry point
 setup.py                setuptools shim
-requirements.txt        no Python dependencies (stdlib only)
+requirements.txt        Python UI dependencies (colorama, termcolor, tqdm, rich)
 src/apkpatcher/
   __init__.py           version and author
   __main__.py           `python -m apkpatcher` entry
@@ -210,7 +210,7 @@ python -m unittest discover -s tests -v
 
 | Requirement | Used for |
 |-------------|----------|
-| Python >= 3.9 | The package itself (stdlib only, no pip dependencies) |
+| Python >= 3.9 | The package itself (`pip install .` installs colorama, termcolor, tqdm, rich) |
 | `apkeditor` | Decompile, rebuild, merge, protect resources, metadata |
 | `apksigner` | Signing and verification |
 | `keytool` | Keystore generation (`openjdk-21` on Termux) |

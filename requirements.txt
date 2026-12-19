@@ -1,4 +1,8 @@
-# No third-party Python dependencies: APKpatcher uses the standard library only.
+# Python dependencies (installed automatically by pip):
+colorama>=0.4.6
+termcolor>=2.4.0
+tqdm>=4.66.0
+rich>=13.7.0
 #
 # Runtime command-line tools (install separately, e.g. from the TermuxVoid repo):
 #   apkeditor, apksigner, keytool (openjdk-21), qrylz, hbctool, dex2c, dpt-shell

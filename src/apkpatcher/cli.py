@@ -5,7 +5,7 @@ import sys
 
 from . import core, patch_rules, smali2regex
 from .core import (
-    BOLD, CYAN, NC, ask, bypass_apk, default_out, die, dialog_pipeline,
+    ask, bypass_apk, default_out, die, dialog_pipeline,
     guard_output, list_presets, load_apk_info, merge_apk, ok, patch_pipeline,
     require_tools, sign_apk, step, toast_pipeline, tool_compile, tool_decode,
     tool_dex2c, tool_dpt_shell, tool_hbc, tool_protect, valid_hex, verify_apk, warn,

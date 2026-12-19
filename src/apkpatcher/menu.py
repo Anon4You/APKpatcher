@@ -1,14 +1,22 @@
 # menu.py — interactive menu over the same pipelines as the CLI.
 import os
+import shlex
 import sys
 import time
 
+from colorama.ansi import clear_screen as clear_screen_seq
+from rich import box
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+
 from . import core, patch_rules, smali2regex
 from .core import (
-    BLUE, BOLD, CYAN, NC, PURPLE, RED, YELLOW,
     ask, bypass_apk, default_out, dialog_pipeline, list_presets, merge_apk,
-    ok, patch_pipeline, require_tools, sign_apk, toast_pipeline, tool_compile,
-    tool_decode, tool_dex2c, tool_dpt_shell, tool_hbc, tool_protect, valid_hex, warn,
+    ok, paint, patch_pipeline, require_tools, sign_apk, toast_pipeline,
+    tool_compile, tool_decode, tool_dex2c, tool_dpt_shell, tool_hbc,
+    tool_protect, valid_hex, warn,
 )
 
 TOAST_COLORS = [
@@ -28,29 +36,50 @@ BANNER = r"""   ___,  , __  ,     , __                _
 
 def clear_screen():
     if sys.stdout.isatty():
-        sys.stdout.write("\033[2J\033[H")
+        sys.stdout.write(clear_screen_seq())
         sys.stdout.flush()
 
 
 def banner():
-    print(f"{PURPLE}{BANNER}{NC}")
-    print(f"{YELLOW}{BOLD}Author: alienkrishn{NC}")
-    print(f"{BLUE}APK signing, merging, patching and UI injection{NC}  {CYAN}v{core.VERSION}{NC}")
-    print(f"{CYAN}{'═' * 38}{NC}\n")
+    console = Console()
+    title = Text()
+    title.append("APKPatcher", style="bold white")
+    title.append(f"  v{core.VERSION}", style="bold cyan")
+    title.append("\nSign, merge, patch, protect and inject Android APKs from Termux", style="grey62")
+    title.append("\nAuthor: alienkrishn", style="yellow")
+    console.print(Panel(title, border_style="cyan", box=box.ROUNDED,
+                        padding=(0, 2), expand=False))
+    console.print()
 
 
-def press_enter(prompt="Press Enter to return..."):
+def render_menu(title, items):
+    console = Console()
+    table = Table(box=None, show_header=False, padding=(0, 2), pad_edge=False)
+    table.add_column(style="bold yellow", justify="right", no_wrap=True)
+    table.add_column(style="white")
+    for key, label in items:
+        table.add_row(str(key), label)
+    console.print(Panel(table, title=Text(title, style="bold cyan"), title_align="left",
+                        border_style="cyan", box=box.ROUNDED, padding=(0, 1), expand=False))
+
+
+def press_enter(prompt="  Press Enter to return..."):
     try:
-        input(prompt)
+        input(paint(prompt, "grey"))
         return True
     except EOFError:
         return False
 
 
 def pick_color():
-    for i, (hex_color, name) in enumerate(TOAST_COLORS, 1):
-        print(f"{i:2d}) {name} (#{hex_color})")
-    choice = ask(f"Select color [1-{len(TOAST_COLORS)} or RRGGBB]: ")
+    width = max(len(name) for _, name in TOAST_COLORS)
+    for start in range(0, len(TOAST_COLORS), 3):
+        cells = []
+        for idx, (hex_color, name) in enumerate(TOAST_COLORS[start:start + 3], start + 1):
+            cells.append(f"{paint(str(idx).rjust(2), 'yellow', True)}) {name.ljust(width)} "
+                         f"{paint('#' + hex_color, 'grey')}")
+        print("  " + "   ".join(cells))
+    choice = ask(f"  Select color [1-{len(TOAST_COLORS)} or RRGGBB]: ")
     if choice is None:
         return None
     if choice.isdigit():
@@ -132,8 +161,8 @@ def menu_toast():
     if out_apk is None:
         return False
     out_apk = out_apk or default
-    print("1) Standard  2) Colored  3) Base64")
-    choice = ask("Toast type [1-3]: ")
+    print("  1) Standard   2) Colored   3) Base64")
+    choice = ask("  Toast type [1-3]: ")
     if choice is None:
         return False
     kind, color = "std", ""
@@ -192,24 +221,38 @@ def _check_presets(presets):
 
 
 def menu_patch():
-    in_apk = ask("1. Target APK path: ")
+    entries = list_presets(numbered=True)
+    if not entries:
+        warn("No patch presets available")
+        return False
+    print()
+    print(" " + paint("Select one or more presets by number or ID (space/comma separated, 0 to cancel).", "grey"))
+    print()
+    while True:
+        spec = ask("Select preset(s): ")
+        if spec is None:
+            return False
+        spec = spec.strip()
+        if spec in ("", "0", "q", "Q"):
+            return False
+        presets, bad = patch_rules.resolve_selection(entries, spec)
+        if bad:
+            warn("Unknown selection: " + ", ".join(bad))
+            continue
+        if not presets:
+            warn("No preset selected")
+            continue
+        break
+    print()
+    ok("Selected: " + ", ".join(presets))
+    in_apk = ask("Target APK path: ")
     if in_apk is None:
         return False
     if not os.path.isfile(in_apk):
         warn(f"File not found: {in_apk}")
         return False
-    print()
-    list_presets()
-    print()
-    specs = ask("2. Presets (space/comma separated): ")
-    if specs is None:
-        return False
-    presets = specs.replace(",", " ").split()
-    if not presets:
-        warn("No presets given")
-        return False
     default = default_out(in_apk, "patched")
-    out_apk = ask(f"3. Output APK [{default}]: ")
+    out_apk = ask(f"Output APK [{default}]: ")
     if out_apk is None:
         return False
     out_apk = out_apk or default
@@ -242,8 +285,8 @@ def menu_smali2regex():
         except OSError as e:
             warn(str(e))
             return False
-    print("1) v registers  2) p registers  3) both registers")
-    mode = ask("Register mode [1-3, default 3]: ")
+    print("  1) v registers   2) p registers   3) both registers")
+    mode = ask("  Register mode [1-3, default 3]: ")
     if mode is None:
         return False
     mode = {"1": "v", "2": "p"}.get(mode, "both")
@@ -256,17 +299,18 @@ def menu_tools():
     while True:
         clear_screen()
         banner()
-        print(f"{CYAN}{BOLD}Tools{NC}")
-        print(f"{CYAN}{'═' * 16}{NC}")
-        print(f" {CYAN}{{1}}{NC} Decode APK")
-        print(f" {CYAN}{{2}}{NC} Compile decoded directory")
-        print(f" {CYAN}{{3}}{NC} Protect APK (obfuscate resources)")
-        print(f" {CYAN}{{4}}{NC} Hermes bytecode disassemble")
-        print(f" {CYAN}{{5}}{NC} Hermes bytecode assemble")
-        print(f" {CYAN}{{6}}{NC} dex2c (DEX to native C++ JNI)")
-        print(f" {CYAN}{{7}}{NC} DPT Shell (DEX protection)")
-        print(f" {CYAN}{{0}}{NC} Back\n")
-        choice = ask("ENTER YOUR CHOICE : ")
+        render_menu("Tools", [
+            (1, "Decode APK"),
+            (2, "Compile decoded directory"),
+            (3, "Protect APK (obfuscate resources)"),
+            (4, "Hermes bytecode disassemble"),
+            (5, "Hermes bytecode assemble"),
+            (6, "dex2c (DEX to native C++ JNI)"),
+            (7, "DPT Shell (DEX protection)"),
+            (0, "Back"),
+        ])
+        print()
+        choice = ask("Select option: ")
         if choice is None:
             return False
         print()
@@ -372,8 +416,13 @@ def menu_tools():
             options = ask("Extra dex2c options [empty]: ")
             if options is None:
                 return False
+            try:
+                extra = ["-f", filt] + shlex.split(options)
+            except ValueError as e:
+                warn(f"Invalid options: {e}")
+                continue
             require_tools("dex2c")
-            if tool_dex2c(in_apk, out_apk, ["-f", filt] + options.split()):
+            if tool_dex2c(in_apk, out_apk, extra):
                 require_tools("apksigner", "keytool")
                 sign_apk(out_apk)
         elif choice == "7":
@@ -406,18 +455,19 @@ def menu_main():
     while True:
         clear_screen()
         banner()
-        print(f" {CYAN}{BOLD}Select Operation{NC}")
-        print(f" {CYAN}{'═' * 16}{NC}")
-        print(f" {CYAN}{{1}}{NC} Sign APK")
-        print(f" {CYAN}{{2}}{NC} Merge / Convert split APK (APKS, XAPK, APKM)")
-        print(f" {CYAN}{{3}}{NC} Bypass signature checks")
-        print(f" {CYAN}{{4}}{NC} Inject toast message")
-        print(f" {CYAN}{{5}}{NC} Inject custom dialog")
-        print(f" {CYAN}{{6}}{NC} Apply patch presets")
-        print(f" {CYAN}{{7}}{NC} Smali → Regex converter")
-        print(f" {CYAN}{{8}}{NC} Tools (decode, compile, protect, dex2c, dpt-shell, HBC)")
-        print(f" {RED}{{0}}{NC} Exit\n")
-        choice = ask("ENTER YOUR CHOICE : ")
+        render_menu("Select Operation", [
+            (1, "Sign APK"),
+            (2, "Merge / Convert split APK (APKS, XAPK, APKM)"),
+            (3, "Bypass signature checks"),
+            (4, "Inject toast message"),
+            (5, "Inject custom dialog"),
+            (6, "Apply patch presets"),
+            (7, "Smali → Regex converter"),
+            (8, "Tools (decode, compile, protect, dex2c, dpt-shell, HBC)"),
+            (0, "Exit"),
+        ])
+        print()
+        choice = ask("Select option: ")
         if choice is None:
             return 0
         print()

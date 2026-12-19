@@ -11,20 +11,23 @@ import sys
 import tempfile
 import time
 
+import colorama
+from rich import box
+from rich.console import Console
+from rich.table import Table
+from rich.text import Text
+from termcolor import colored
+
 from . import __version__ as VERSION
 
-# Palette only when stdout is a terminal.
-if sys.stdout.isatty():
-    PURPLE = "\033[0;35m"
-    BLUE = "\033[0;34m"
-    CYAN = "\033[0;36m"
-    GREEN = "\033[1;32m"
-    YELLOW = "\033[1;33m"
-    RED = "\033[1;31m"
-    BOLD = "\033[1m"
-    NC = "\033[0m"
-else:
-    PURPLE = BLUE = CYAN = GREEN = YELLOW = RED = BOLD = NC = ""
+colorama.just_fix_windows_console()
+
+
+def paint(text, color=None, bold=False):
+    if not color and not bold:
+        return str(text)
+    return colored(str(text), color, attrs=["bold"] if bold else None)
+
 
 LAST_ERROR = ""
 
@@ -49,15 +52,15 @@ KEY_PASS = "apkpatcher"
 # ---------------------------------------------------------------- logging
 
 def step(msg):
-    print(f"{YELLOW}[*]{NC} {BOLD}{msg}{NC}", flush=True)
+    print(f"{paint('[*]', 'yellow', True)} {paint(msg, None, True)}", flush=True)
 
 
 def ok(msg):
-    print(f"{GREEN}[+]{NC} {msg}", flush=True)
+    print(f"{paint('[+]', 'green', True)} {msg}", flush=True)
 
 
 def warn(msg):
-    print(f"{RED}[!]{NC} {BOLD}{msg}{NC}", flush=True)
+    print(f"{paint('[!]', 'red', True)} {paint(msg, None, True)}", flush=True)
 
 
 def die(msg):
@@ -68,7 +71,7 @@ def die(msg):
 def ask(prompt):
     """Read one line; return None on EOF."""
     try:
-        return input(prompt)
+        return input(paint(prompt, "cyan", True))
     except EOFError:
         return None
 
@@ -107,7 +110,7 @@ def spinner(proc):
     i = 0
     try:
         while proc.poll() is None:
-            sys.stderr.write(f"\r{YELLOW}[{spin[i]}]{NC} Processing...")
+            sys.stderr.write(f"\r{paint(f'[{spin[i]}]', 'yellow', True)} Processing...")
             sys.stderr.flush()
             i = (i + 1) % 4
             time.sleep(0.1)
@@ -686,19 +689,38 @@ def dialog_pipeline(in_apk, out_apk, title, msg, button):
 
 # ------------------------------------------------------------- patch pipeline
 
-def list_presets(query=""):
+def list_presets(query="", numbered=False):
     from . import patch_rules
-    last = None
-    for entry in patch_rules.list_entries(RULES_FILE, query):
-        if entry["group"] != last:
-            if last is not None:
-                print(flush=True)
-            print(f"{CYAN}{BOLD}{entry['group']}{NC}", flush=True)
-            last = entry["group"]
-        line = f"  {entry['id']:<22} {BOLD}{entry['label']}{NC}  {entry['count']} rules"
-        print(line, flush=True)
-        if entry["note"]:
-            print(f"      note: {YELLOW}{entry['note']}{NC}", flush=True)
+    entries = patch_rules.list_entries(RULES_FILE, query)
+    console = Console()
+    groups = []
+    for entry in entries:
+        if not groups or groups[-1][0] != entry["group"]:
+            groups.append((entry["group"], []))
+        groups[-1][1].append(entry)
+    idx = 1
+    for group, group_entries in groups:
+        table = Table(box=box.SIMPLE, show_header=True, header_style="bold cyan",
+                      pad_edge=False, expand=False)
+        if numbered:
+            table.add_column("#", justify="right", style="bold yellow", no_wrap=True)
+        table.add_column("Preset", style="green", no_wrap=True)
+        table.add_column("Rules", justify="right", style="grey50", no_wrap=True)
+        table.add_column("Description")
+        for entry in group_entries:
+            row = []
+            if numbered:
+                row.append(str(idx))
+            desc = Text(entry["label"])
+            if entry["note"]:
+                desc.append("\n" + entry["note"], style="yellow")
+            row += [entry["id"], str(entry["count"]), desc]
+            table.add_row(*row)
+            idx += 1
+        console.print(Text(group, style="bold cyan"))
+        console.print(table)
+        console.print()
+    return entries
 
 
 def patch_pipeline(in_apk, out_apk, preset_names):
