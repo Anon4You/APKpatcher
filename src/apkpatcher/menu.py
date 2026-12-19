@@ -493,5 +493,7 @@ def menu_main():
             time.sleep(1)
             continue
         print()
+        if choice == "8":
+            continue
         if not press_enter():
             return 0
